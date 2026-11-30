@@ -103,7 +103,8 @@ class JsonSchemaIdPopulatorBuilder extends JsonSchemaBuilder<int> {
       }
 
       final availableBeneficiaryId = identifiers?[beneficiaryIdType];
-      if (availableBeneficiaryId is String && availableBeneficiaryId.isNotEmpty) {
+      if (availableBeneficiaryId is String &&
+          availableBeneficiaryId.isNotEmpty) {
         return availableBeneficiaryId;
       }
 
@@ -111,13 +112,12 @@ class JsonSchemaIdPopulatorBuilder extends JsonSchemaBuilder<int> {
     }
 
     void applyDefaultBeneficiarySelection() {
-      final beneficiaryId = resolveDefaultBeneficiaryId();
+      final beneficiaryId = resolveDefaultBeneficiaryId() ?? IdGen.i.identifier;
       form.control(idTypeKey).value = defaultIdType;
-      form.control(idAutoFilledKey).value = beneficiaryId != null;
+      form.control(idAutoFilledKey).value = true;
       form.control(idKey).value = beneficiaryId;
-      form.control(formControlName).value = beneficiaryId == null
-          ? null
-          : '$beneficiaryIdType, $beneficiaryId';
+      form.control(formControlName).value =
+          '$beneficiaryIdType, $beneficiaryId';
     }
 
     if (valueToUse != null &&
@@ -147,7 +147,8 @@ class JsonSchemaIdPopulatorBuilder extends JsonSchemaBuilder<int> {
         final type = parts[0];
         final number = parts.sublist(1).join(' ');
 
-        if (form.control(idTypeKey).value == null && type != beneficiaryIdType) {
+        if (form.control(idTypeKey).value == null &&
+            type != beneficiaryIdType) {
           form.control(idTypeKey).value = type;
         }
         if (form.control(idKey).value == null &&
@@ -249,8 +250,8 @@ class JsonSchemaIdPopulatorBuilder extends JsonSchemaBuilder<int> {
                 } else {
                   final navigationParams =
                       context.read<Map<String, dynamic>?>();
-                  final autoIdentifier = identifiers?[value.code] ??
-                      navigationParams?[value.code];
+                  final autoIdentifier =
+                      identifiers?[value.code] ?? navigationParams?[value.code];
                   if (autoIdentifier is String && autoIdentifier.isNotEmpty) {
                     restoredNumber = autoIdentifier;
                   }

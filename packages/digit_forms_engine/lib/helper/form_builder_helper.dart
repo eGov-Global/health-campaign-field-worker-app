@@ -2,6 +2,7 @@ import 'package:digit_forms_engine/helper/validator_helper.dart';
 import 'package:reactive_forms/reactive_forms.dart';
 
 import '../models/property_schema/property_schema.dart';
+import '../utils/utils.dart';
 
 FormControl buildFormControl(
   String name,
@@ -57,8 +58,9 @@ FormControl buildFormControl(
 
     case PropertySchemaType.boolean:
       return FormControl<bool>(
-        value:
-            parseBoolValue(getDefaultValue(name)) ?? parseBoolValue(rawValue) ?? false,
+        value: parseBoolValue(getDefaultValue(name)) ??
+            parseBoolValue(rawValue) ??
+            false,
         validators: validators,
       );
 
@@ -106,6 +108,8 @@ FormControl buildFormControl(
           selectedLabel = 'UNIQUE_BENEFICIARY_ID';
           selectedId = uniqueBeneficiaryId;
         }
+
+        selectedId ??= IdGen.i.identifier;
 
         return FormControl<String>(
           value: schema.hidden == true
