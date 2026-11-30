@@ -1736,8 +1736,7 @@ class _HomePageState extends LocalizedState<HomePage> {
       return e.code;
     });
 
-    if (!(roles.contains(RolesType.distributor.toValue()) ||
-        roles.contains(RolesType.registrar.toValue()))) {
+    if (!roles.contains(RolesType.distributor.toValue())) {
       skipProgressBar = true;
     }
 
@@ -3359,7 +3358,7 @@ class _HomePageState extends LocalizedState<HomePage> {
       filteredLabels.remove(i18.home.summaryReportLabel);
     }
 
-    if (envConfig.variables.envType == EnvType.demo && kReleaseMode) {
+    if (envConfig.variables.envType == EnvType.prod && kReleaseMode) {
       filteredLabels.remove(i18.home.db);
     }
 
