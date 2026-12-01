@@ -37,7 +37,7 @@ abstract class NavigationService {
     String? popUntilPageName,
   });
 
-  void navigateToHome();
+  void navigateToHome({String? popUntilRoute});
 }
 
 class FlowBuilderNavigationService implements NavigationService {
@@ -153,10 +153,20 @@ class FlowBuilderNavigationService implements NavigationService {
       }
     }
 
+  /// Exits the flow. By default this lands on whatever the flow was opened
+  /// from, which can be a page in front of Home (e.g. CurrentBoundaryRoute).
+  /// Pass [popUntilRoute] (e.g. "HomeRoute") to pop down to that route instead;
+  /// it is ignored when the route isn't in the stack.
   @override
-  void navigateToHome() {
+  void navigateToHome({String? popUntilRoute}) {
     try {
-      context.router.popUntil((route) {
+      final router = context.router;
+      if (popUntilRoute != null &&
+          router.stack.any((route) => route.name == popUntilRoute)) {
+        router.popUntilRouteWithName(popUntilRoute);
+        return;
+      }
+      router.popUntil((route) {
         // Exit the entire flow. A flow's stack interleaves FlowBuilderHomeRoute
         // pages with the forms engine's FormsRenderRoute pages, so stopping at
         // the first non-FlowBuilderHomeRoute would land on a form or summary
@@ -195,7 +205,8 @@ class NavigationRegistry {
           navigationMode: 'popUntilRoot',
         );
       }
-      _service.navigateToHome();
+      _service.navigateToHome(
+          popUntilRoute: properties['popUntilRoute'] as String?);
       return;
     }
 

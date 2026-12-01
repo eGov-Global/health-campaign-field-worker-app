@@ -39,7 +39,10 @@ class NavigationExecutor extends ActionExecutor {
     // Special handling for HOME - navigate to the main HomePage
     // Check both 'name' and 'type' properties for HOME
     if (targetPageName == 'HOME' || targetType == 'HOME') {
-      NavigationRegistry.navigateTo({'name': 'HOME'});
+      NavigationRegistry.navigateTo({
+        'name': 'HOME',
+        'popUntilRoute': action.properties['popUntilRoute'],
+      });
       return contextData;
     }
 

@@ -1313,7 +1313,11 @@ final jsonConfig = {
           "additionalFields": {
             "memberCount": "__value: 2",
             "locality": "__context:selectedBoundaryCode",
-            "localityCode": "__context:selectedBoundaryCode"
+            "localityCode": "__context:selectedBoundaryCode",
+            // Household head. headName holds the first name, the same key
+            // beneficiaryRegistration uses.
+            "headName": "closeHouseholdDetails.headName",
+            "headLastName": "closeHouseholdDetails.familyname"
           }
         }
       },
