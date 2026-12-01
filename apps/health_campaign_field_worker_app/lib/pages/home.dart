@@ -738,33 +738,11 @@ class _HomePageState extends LocalizedState<HomePage> {
         return (logTime == entryTime || logTime == exitTime);
       }).toList();
 
-      // Drop de-enrolled attendees. The CRUD wrapper (WrapperBuilder) hands
-      // us Maps shaped like {entity: AttendeeModel, individual: [...],
-      // <mappedFields>: ...} — `denrollmentDate` is not spread onto the top
-      // level, it lives on the underlying AttendeeModel under `entity`. Try
-      // both shapes so the filter still works if this ever changes.
-      final nowMs = DateTime.now().millisecondsSinceEpoch;
-      items = items.where((item) {
-        dynamic raw;
-        if (item is Map) {
-          raw = item['denrollmentDate'];
-          if (raw == null && item['entity'] != null) {
-            try {
-              raw = (item['entity'] as dynamic).denrollmentDate;
-            } catch (_) {}
-          }
-        } else {
-          try {
-            raw = (item as dynamic).denrollmentDate;
-          } catch (_) {
-            return true;
-          }
-        }
-        if (raw == null) return true;
-        final deDate = raw is int ? raw : int.tryParse(raw.toString());
-        if (deDate == null) return true;
-        return deDate >= nowMs;
-      }).toList();
+      // Only list attendees whose enrolment covers the selected date.
+      items = items
+          .where(
+              (item) => AttendanceUtils.isAttendeeEnrolled(item, selectedDate))
+          .toList();
 
       items = items.map((item) {
         if (item is Map && item['individualId'] != null) {
@@ -850,24 +828,15 @@ class _HomePageState extends LocalizedState<HomePage> {
 
       final attendanceCollection = widgetData?['attendanceCollection'] as Map?;
 
-      // Match the render-side drop in todayAttendeesList: de-enrolled
-      // attendees are hidden from the marking list, so counting the raw
-      // `attendees` here would lock Submit forever (collectionLength can
-      // never reach the raw count). Keep only actives.
-      final nowMs = DateTime.now().millisecondsSinceEpoch;
-      final attendees =
-          ((attendanceRegisterModel?.attendees ?? []) as List).where((a) {
-        dynamic raw;
-        try {
-          raw = (a as dynamic).denrollmentDate;
-        } catch (_) {
-          return true;
-        }
-        if (raw == null) return true;
-        final deDate = raw is int ? raw : int.tryParse(raw.toString());
-        if (deDate == null) return true;
-        return deDate >= nowMs;
-      }).toList();
+      // Match the render-side filter in todayAttendeesList: attendees not
+      // enrolled on the selected date are hidden from the marking list, so
+      // counting the raw `attendees` (or their logs / marks) here would lock
+      // Submit forever.
+      final attendees = ((attendanceRegisterModel?.attendees ?? []) as List)
+          .where((a) => AttendanceUtils.isAttendeeEnrolled(a, selectedDate))
+          .toList();
+      final attendeeIds =
+          attendees.map((a) => a.individualId?.toString()).toSet();
       final attendanceLogs = attendanceRegisterModel?.attendanceLog ?? [];
 
       // Filter logs for the selected entry and exit times that are not yet uploaded
@@ -875,7 +844,8 @@ class _HomePageState extends LocalizedState<HomePage> {
         final logTime = log.time;
         final logUploadToServer = log.uploadToServer;
         return (logTime == entryTime || logTime == exitTime) &&
-            logUploadToServer != true;
+            logUploadToServer != true &&
+            attendeeIds.contains(log.individualId?.toString());
       }).toList();
 
       if (filterAttendanceLogs.isNotEmpty) {
@@ -887,7 +857,10 @@ class _HomePageState extends LocalizedState<HomePage> {
       // Fresh session: every attendee has an entry in the in-progress
       // collection. Null-safe on collection so an unset widgetData
       // doesn't accidentally count as "all marked".
-      final collectionLength = attendanceCollection?.length ?? 0;
+      final collectionLength = attendanceCollection?.keys
+              .where((id) => attendeeIds.contains(id.toString()))
+              .length ??
+          0;
       return attendees.isNotEmpty && attendees.length == collectionLength;
     });
 
@@ -1059,43 +1032,14 @@ class _HomePageState extends LocalizedState<HomePage> {
       return deDate >= DateTime.now().millisecondsSinceEpoch;
     });
 
-    // Count of attendees that are NOT de-enrolled. Mirrors the drop rule in
+    // Count of attendees enrolled today. Uses the same rule as
     // todayAttendeesList so the manageAttendance card count agrees with what
-    // the register-marking list actually renders. Handles both shapes: raw
-    // AttendeeModel objects (manageAttendance wrapper has no nested relations
-    // on `attendees`) and Maps with `entity` (register-marking wrapper wraps
-    // the attendee because of the nested `individual` relation).
+    // the register-marking list renders when it opens on today's date.
     FunctionRegistry.register('activeAttendeesCount', (args, stateData) {
-      if (args.isEmpty || args.first == null) return 0;
-      final list = args.first;
-      if (list is! Iterable) return 0;
-      final nowMs = DateTime.now().millisecondsSinceEpoch;
-      var count = 0;
-      for (final item in list) {
-        dynamic raw;
-        if (item is Map) {
-          raw = item['denrollmentDate'];
-          if (raw == null && item['entity'] != null) {
-            try {
-              raw = (item['entity'] as dynamic).denrollmentDate;
-            } catch (_) {}
-          }
-        } else {
-          try {
-            raw = (item as dynamic).denrollmentDate;
-          } catch (_) {
-            count++;
-            continue;
-          }
-        }
-        if (raw == null) {
-          count++;
-          continue;
-        }
-        final deDate = raw is int ? raw : int.tryParse(raw.toString());
-        if (deDate == null || deDate >= nowMs) count++;
-      }
-      return count;
+      if (args.isEmpty || args.first is! Iterable) return 0;
+      return (args.first as Iterable)
+          .where((item) => AttendanceUtils.isAttendeeEnrolled(item))
+          .length;
     });
 
     FunctionRegistry.register('isLogNotMarked', (args, stateData) {
