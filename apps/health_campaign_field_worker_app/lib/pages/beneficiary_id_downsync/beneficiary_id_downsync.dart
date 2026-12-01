@@ -19,7 +19,6 @@ import '../../router/app_router.dart';
 import '../../utils/environment_config.dart';
 import '../../utils/extensions/extensions.dart';
 import '../../utils/i18_key_constants.dart' as i18;
-import '../../widgets/download_progress/download_spinner_content.dart';
 import '../../widgets/header/back_navigation_help_header.dart';
 import '../../widgets/localized.dart';
 import 'id_count_popup.dart';
@@ -90,27 +89,23 @@ class _BeneficiaryIdDownSyncState extends State<BeneficiaryIdDownSyncPage> {
                       fetching: (currentCount, totalCount) {
                         if (!_isFetchingVisible) {
                           _isFetchingVisible = true;
-                          showCustomPopup(
+                          ProgressDialog().showProgressDialog(
                             context: context,
-                            barrierDismissible: false,
-                            builder: (ctx) => Popup(
-                              type: PopUpType.simple,
-                              title: '',
-                              additionalWidgets: [
-                                DownloadSpinnerContent(
-                                  title: localizations.translate(
-                                    i18.beneficiaryId.fetchingBeneficiaryIds,
-                                  ),
-                                ),
-                              ],
-                            ),
+                            localizations: localizations,
+                            currentCount: currentCount,
+                            totalCount: totalCount,
+                            theme: theme,
                           );
+                          return;
                         }
+                        ProgressDialog().updateProgressDialog(
+                          currentCount: currentCount,
+                          totalCount: totalCount,
+                        );
                       },
                       ids: (ids) {
                         _isFetchingVisible = false;
-                        Navigator.of(context, rootNavigator: true)
-                            .popUntil((route) => route is! PopupRoute);
+                        ProgressDialog().closeProgressDialog();
                         final bool dataFound = ids.isNotEmpty;
                         if (dataFound) {
                           context.read<UniqueIdBloc>().add(
@@ -183,8 +178,7 @@ class _BeneficiaryIdDownSyncState extends State<BeneficiaryIdDownSyncPage> {
                       },
                       failed: (String? error) {
                         _isFetchingVisible = false;
-                        Navigator.of(context, rootNavigator: true)
-                            .popUntil((route) => route is! PopupRoute);
+                        ProgressDialog().closeProgressDialog();
                         if (error != null) {
                           Toast.showToast(context,
                               message: localizations.translate(
@@ -195,8 +189,7 @@ class _BeneficiaryIdDownSyncState extends State<BeneficiaryIdDownSyncPage> {
                       },
                       limitExceeded: (String? error) {
                         _isFetchingVisible = false;
-                        Navigator.of(context, rootNavigator: true)
-                            .popUntil((route) => route is! PopupRoute);
+                        ProgressDialog().closeProgressDialog();
                         if (error != null) {
                           showCustomPopup(
                               context: context,
@@ -244,8 +237,7 @@ class _BeneficiaryIdDownSyncState extends State<BeneficiaryIdDownSyncPage> {
                       },
                       noInternet: () {
                         _isFetchingVisible = false;
-                        Navigator.of(context, rootNavigator: true)
-                            .popUntil((route) => route is! PopupRoute);
+                        ProgressDialog().closeProgressDialog();
                         showCustomPopup(
                             context: context,
                             builder: (ctx) {
@@ -474,12 +466,16 @@ class _BeneficiaryIDGaugeState extends State<BeneficiaryIDGauge>
           DigitCard(margin: const EdgeInsets.all(spacer1), cardType: CardType.secondary, padding: const EdgeInsets.all(spacer4), children: [
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                    localizations.translate(
-                        i18.beneficiaryId.availableBeneficiaryIdsText),
-                    style: textTheme.bodyL
-                        .copyWith(color: theme.colorTheme.text.primary)),
+                Expanded(
+                  child: Text(
+                      localizations.translate(
+                          i18.beneficiaryId.availableBeneficiaryIdsText),
+                      style: textTheme.bodyL
+                          .copyWith(color: theme.colorTheme.text.primary)),
+                ),
+                const SizedBox(width: spacer2),
                 AnimatedBuilder(
                     animation: _animation,
                     builder: (context, child) {
@@ -494,12 +490,16 @@ class _BeneficiaryIDGaugeState extends State<BeneficiaryIDGauge>
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                    localizations
-                        .translate(i18.beneficiaryId.totalBeneficiaryIds),
-                    style: textTheme.bodyL
-                        .copyWith(color: theme.colorTheme.text.primary)),
+                Expanded(
+                  child: Text(
+                      localizations
+                          .translate(i18.beneficiaryId.totalBeneficiaryIds),
+                      style: textTheme.bodyL
+                          .copyWith(color: theme.colorTheme.text.primary)),
+                ),
+                const SizedBox(width: spacer2),
                 Text(widget.totalCount.toString(),
                     style: textTheme.headingL
                         .copyWith(color: theme.colorTheme.primary.primary2)),
