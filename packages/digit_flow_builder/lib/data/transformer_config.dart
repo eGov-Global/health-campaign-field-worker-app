@@ -1312,6 +1312,8 @@ final jsonConfig = {
           "localityCode": "__context:selectedBoundaryCode",
           "additionalFields": {
             "memberCount": "__value: 1",
+            "headName": "closeHouseholdDetails.headName",
+            "familyName": "closeHouseholdDetails.familyname",
             "locality": "__context:selectedBoundaryCode",
             "localityCode": "__context:selectedBoundaryCode"
           }
