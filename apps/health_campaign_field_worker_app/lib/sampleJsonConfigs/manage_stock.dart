@@ -1658,6 +1658,16 @@ final dynamic sampleInventoryFlows = {
                   "type": "required",
                   "value": true,
                   "message": "FIELD_REQUIRED_MESSAGE_1793360078595"
+                },
+                {
+                  "type": "min",
+                  "value": 1,
+                  "message": "QUANTITY_VALID_NUMBER_ERROR_MESSAGE"
+                },
+                {
+                  "type": "pattern",
+                  "value": r"^[0-9]+$",
+                  "message": "QUANTITY_VALID_NUMBER_ERROR_MESSAGE"
                 }
               ],
               "errorMessage": "",
@@ -2272,7 +2282,12 @@ final dynamic sampleInventoryFlows = {
                   "message": "INVENTORY_QUANTITY_REQUIRED_MESSAGE"
                 },
                 {
-                  "type": "regex",
+                  "type": "min",
+                  "value": 1,
+                  "message": "QUANTITY_VALID_NUMBER_ERROR_MESSAGE"
+                },
+                {
+                  "type": "pattern",
                   "value": r"^[0-9]+$",
                   "message": "Please enter a valid number"
                 }
@@ -3482,7 +3497,7 @@ final dynamic sampleInventoryFlows = {
                   "message": "QUANTITY_SENT_MIN_REQUIRED_ERROR_MESSAGE"
                 },
                 {
-                  "type": "regex",
+                  "type": "pattern",
                   "value": r"^[0-9]+$",
                   "message": "QUANTITY_VALID_NUMBER_ERROR_MESSAGE"
                 }
@@ -3537,7 +3552,7 @@ final dynamic sampleInventoryFlows = {
                   "message": "QUANTITY_LOST_MIN_REQUIRED_ERROR_MESSAGE"
                 },
                 {
-                  "type": "regex",
+                  "type": "pattern",
                   "value": r"^[0-9]+$",
                   "message": "QUANTITY_VALID_NUMBER_ERROR_MESSAGE"
                 }
@@ -3592,7 +3607,7 @@ final dynamic sampleInventoryFlows = {
                   "message": "QUANTITY_DAMAGE_MIN_REQUIRED_ERROR_MESSAGE"
                 },
                 {
-                  "type": "regex",
+                  "type": "pattern",
                   "value": r"^[0-9]+$",
                   "message": "QUANTITY_VALID_NUMBER_ERROR_MESSAGE"
                 }
@@ -3647,7 +3662,7 @@ final dynamic sampleInventoryFlows = {
                   "message": "QUANTITY_RETURN_MIN_REQUIRED_ERROR_MESSAGE"
                 },
                 {
-                  "type": "regex",
+                  "type": "pattern",
                   "value": r"^[0-9]+$",
                   "message": "QUANTITY_VALID_NUMBER_ERROR_MESSAGE"
                 }
@@ -3693,7 +3708,12 @@ final dynamic sampleInventoryFlows = {
                   "message": "QUANTITY_RECEIVED_REQUIRED_ERROR_MESSAGE"
                 },
                 {
-                  "type": "regex",
+                  "type": "min",
+                  "value": 1,
+                  "message": "QUANTITY_VALID_NUMBER_ERROR_MESSAGE"
+                },
+                {
+                  "type": "pattern",
                   "value": r"^[0-9]+$",
                   "message": "QUANTITY_VALID_NUMBER_ERROR_MESSAGE"
                 }
