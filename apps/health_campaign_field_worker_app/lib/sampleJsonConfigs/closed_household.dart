@@ -13,13 +13,73 @@ final dynamic sampleCloseHouseholdFlows = {
         {
           "page": "closeHouseholdDetails",
           "type": "object",
-          "label": "HCM_CLOSE_HOUSEHOLD_MISSED_CHILDREN_LABEL",
+          "label": "CLOSEHOUSEHOLD_CLOSEHOUSEHOLDDETAILS_HEADING",
           "order": 1,
-          "value": null,
-          "hidden": null,
+          "value": "",
+          "hidden": false,
           "endDate": null,
           "tooltip": null,
           "helpText": null,
+          "onAction": [
+            {
+              "actionType": "FETCH_TRANSFORMER_CONFIG",
+              "properties": {
+                "data": [
+                  {
+                    "key": "latestBeneficiaryId",
+                    "value": "{{navigation.UNIQUE_BENEFICIARY_ID}}"
+                  }
+                ],
+                "onError": [
+                  {
+                    "actionType": "SHOW_TOAST",
+                    "properties": {"message": "Failed to fetch config."}
+                  }
+                ],
+                "configName": "closeHouseholdRegistration"
+              }
+            },
+            {
+              "actionType": "CREATE_EVENT",
+              "properties": {
+                "onError": [
+                  {
+                    "actionType": "SHOW_TOAST",
+                    "properties": {"message": "Failed to create stock."}
+                  }
+                ]
+              }
+            },
+            {
+              "actionType": "NAVIGATION",
+              "properties": {
+                "data": [
+                  {
+                    "key": "HouseholdClientReferenceId",
+                    "value": "{{entities.HouseholdModel.clientReferenceId}}"
+                  },
+                  {
+                    "key": "UNIQUE_BENEFICIARY_ID",
+                    "value": "{{navigation.UNIQUE_BENEFICIARY_ID}}"
+                  },
+                  {
+                    "key": "uniqueBeneficiaryIdModel",
+                    "value": "{{latestBeneficiaryIdModel}}"
+                  }
+                ],
+                "name": "closedHouseholdSummary",
+                "type": "TEMPLATE",
+                "navigationMode": "popUntilAndReplace",
+                "popUntilPageName": "closeHouseholdRegistration",
+                "onError": [
+                  {
+                    "actionType": "SHOW_TOAST",
+                    "properties": {"message": "Navigation failed."}
+                  }
+                ]
+              }
+            }
+          ],
           "readOnly": null,
           "required": null,
           "charCount": null,
@@ -28,8 +88,34 @@ final dynamic sampleCloseHouseholdFlows = {
           "innerLabel": null,
           "properties": [
             {
+              "type": "date",
+              "label": "CLOSEHOUSEHOLD_CLOSEHOUSEHOLDDETAILS_date_LABEL",
+              "order": 1,
+              "value": "",
+              "format": "date",
+              "hidden": false,
+              "tooltip": "",
+              "helpText": "",
+              "infoText": "",
+              "readOnly": true,
+              "fieldName": "date",
+              "deleteFlag": false,
+              "innerLabel": "",
+              "systemDate": true,
+              "validations": [
+                {
+                  "type": "required",
+                  "value": false,
+                  "message":
+                      "CLOSEHOUSEHOLD_CLOSEHOUSEHOLDDETAILS_date_REQUIRED_ERROR"
+                }
+              ],
+              "errorMessage": "",
+              "isMultiSelect": false
+            },
+            {
               "type": "string",
-              "label": "HCM_CLOSE_HOUSEHOLD_VILLAGE_NAME_LABEL",
+              "label": "CLOSEHOUSEHOLD_CLOSEHOUSEHOLDDETAILS_settlement_LABEL",
               "order": 1,
               "value": "",
               "format": "locality",
@@ -38,8 +124,7 @@ final dynamic sampleCloseHouseholdFlows = {
               "helpText": "",
               "infoText": "",
               "readOnly": false,
-              "fieldName": "administrativeArea",
-              "mandatory": true,
+              "fieldName": "settlement",
               "deleteFlag": false,
               "innerLabel": "",
               "systemDate": false,
@@ -47,7 +132,8 @@ final dynamic sampleCloseHouseholdFlows = {
                 {
                   "type": "required",
                   "value": true,
-                  "message": "HCM_VALIDATION_REQUIRED_NOT_EMPTY"
+                  "message":
+                      "CLOSEHOUSEHOLD_CLOSEHOUSEHOLDDETAILS_settlement_REQUIRED_ERROR"
                 }
               ],
               "errorMessage": "",
@@ -55,7 +141,7 @@ final dynamic sampleCloseHouseholdFlows = {
             },
             {
               "type": "string",
-              "label": "HCM_CLOSE_HOUSEHOLD_GPS_LABEL",
+              "label": "CLOSEHOUSEHOLD_CLOSEHOUSEHOLDDETAILS_latLng_LABEL",
               "order": 2,
               "value": "",
               "format": "latLng",
@@ -65,7 +151,6 @@ final dynamic sampleCloseHouseholdFlows = {
               "infoText": "",
               "readOnly": false,
               "fieldName": "latLng",
-              "mandatory": true,
               "deleteFlag": false,
               "innerLabel": "",
               "systemDate": false,
@@ -73,17 +158,18 @@ final dynamic sampleCloseHouseholdFlows = {
                 {
                   "type": "required",
                   "value": true,
-                  "message": "HCM_VALIDATION_REQUIRED_NOT_EMPTY"
+                  "message":
+                      "CLOSEHOUSEHOLD_CLOSEHOUSEHOLDDETAILS_latLng_REQUIRED_ERROR"
                 }
               ],
               "errorMessage": "",
-              "includeInForm": true,
               "isMultiSelect": false
             },
             {
               "type": "string",
               "enums": [],
-              "label": "HCM_CLOSE_HOUSEHOLD_HEAD_NAME_LABEL",
+              "label":
+                  "CLOSEHOUSEHOLD_CLOSEHOUSEHOLDDETAILS_HOUSEHOLD_HEAD_FIRST_NAME_LABEL",
               "order": 3,
               "value": "",
               "format": "text",
@@ -93,30 +179,15 @@ final dynamic sampleCloseHouseholdFlows = {
               "infoText": "",
               "readOnly": false,
               "fieldName": "headName",
-              "mandatory": true,
               "deleteFlag": false,
               "innerLabel": "",
               "systemDate": false,
               "validations": [
                 {
                   "type": "minLength",
-                  "value": "2",
-                  "message": "HCM_VALIDATION_LENGTH_2_TO_200"
-                },
-                {
-                  "type": "maxLength",
-                  "value": "200",
-                  "message": "HCM_VALIDATION_LENGTH_2_TO_200"
-                },
-                {
-                  "type": "required",
-                  "value": true,
-                  "message": "HCM_VALIDATION_REQUIRED_FIELD_DOT"
-                },
-                {
-                  "type": "pattern",
-                  "value": "^[a-zA-ZÀ-ÖØ-öø-ÿ؀-ۿ0-9 ]+\$",
-                  "message": "HCM_VALIDATION_NO_SPECIAL_CHARACTERS"
+                  "value": "3",
+                  "message":
+                      "CLOSEHOUSEHOLD_CLOSEHOUSEHOLDDETAILS_headName_MIN_LENGTH_ERROR"
                 }
               ],
               "errorMessage": "",
@@ -125,7 +196,36 @@ final dynamic sampleCloseHouseholdFlows = {
             },
             {
               "type": "string",
-              "label": "HCM_CLOSE_HOUSEHOLD_SCAN_VOUCHER_LABEL",
+              "enums": [],
+              "label":
+                  "CLOSEHOUSEHOLD_CLOSEHOUSEHOLDDETAILS_HOUSEHOLD_HEAD_LAST_NAME_LABEL",
+              "order": 3,
+              "value": "",
+              "format": "text",
+              "hidden": false,
+              "tooltip": "",
+              "helpText": "",
+              "infoText": "",
+              "readOnly": false,
+              "fieldName": "familyname",
+              "deleteFlag": false,
+              "innerLabel": "",
+              "systemDate": false,
+              "validations": [
+                {
+                  "type": "minLength",
+                  "value": "1",
+                  "message":
+                      "CLOSEHOUSEHOLD_CLOSEHOUSEHOLDDETAILS_lastName_MIN_LENGTH_ERROR"
+                }
+              ],
+              "errorMessage": "",
+              "includeInForm": true,
+              "isMultiSelect": false
+            },
+            {
+              "type": "string",
+              "label": "CLOSEHOUSEHOLD_CLOSEHOUSEHOLDDETAILS_scanner_LABEL",
               "order": 4,
               "value": "",
               "format": "scanner",
@@ -140,205 +240,70 @@ final dynamic sampleCloseHouseholdFlows = {
               "systemDate": false,
               "validations": [],
               "errorMessage": "",
-              "isMultiSelect": false,
-              "includeInSummary": true
-            },
-            {
-              "type": "string",
-              "enums": [
-                {"code": "ABSENT", "name": "HCM_CLOSE_HOUSEHOLD_REASON_ABSENT"},
-                {
-                  "code": "REFUSAL",
-                  "name": "HCM_CLOSE_HOUSEHOLD_REASON_REFUSAL"
-                },
-                {
-                  "code": "NOT_VISITED",
-                  "name": "HCM_CLOSE_HOUSEHOLD_REASON_NOT_VISITED"
-                },
-                {
-                  "code": "HOUSE_NOT_REVISITED",
-                  "name": "HCM_CLOSE_HOUSEHOLD_REASON_HOUSE_NOT_REVISITED"
-                },
-                {"code": "ASLEEP", "name": "HCM_CLOSE_HOUSEHOLD_REASON_ASLEEP"},
-                {
-                  "code": "CHILD_VACCINATED_IN_ROUTINE",
-                  "name": "HCM_CLOSE_HOUSEHOLD_REASON_CHILD_VACCINATED_ROUTINE"
-                },
-                {"code": "OTHER", "name": "HCM_COMMON_OTHER"}
-              ],
-              "label": "HCM_CLOSE_HOUSEHOLD_REASON_NOT_VACCINATED_LABEL",
-              "order": 5,
-              "value": "",
-              "format": "dropdown",
-              "hidden": false,
-              "tooltip": "",
-              "helpText": "",
-              "infoText": "",
-              "readOnly": false,
-              "fieldName": "reasonNotVaccinated",
-              "mandatory": true,
-              "deleteFlag": false,
-              "innerLabel": "",
-              "systemDate": false,
-              "validations": [
-                {
-                  "type": "required",
-                  "value": true,
-                  "message": "HCM_VALIDATION_REQUIRED_NOT_EMPTY"
-                }
-              ],
-              "errorMessage": "",
               "isMultiSelect": false
             },
             {
               "type": "string",
               "enums": [
+                {"code": "DEFAULT", "name": "DEFAULT"},
                 {
-                  "code": "PLAY_AREAS",
-                  "name": "HCM_CLOSE_HOUSEHOLD_WHERE_PLAY_AREAS"
-                },
-                {"code": "MARKET", "name": "HCM_CLOSE_HOUSEHOLD_WHERE_MARKET"},
-                {"code": "SCHOOL", "name": "HCM_CLOSE_HOUSEHOLD_WHERE_SCHOOL"},
-                {"code": "FARM", "name": "HCM_CLOSE_HOUSEHOLD_WHERE_FARM"},
-                {
-                  "code": "SOCIAL_EVENT",
-                  "name": "HCM_CLOSE_HOUSEHOLD_WHERE_SOCIAL_EVENT"
-                },
-                {
-                  "code": "TRAVELLING",
-                  "name": "HCM_CLOSE_HOUSEHOLD_WHERE_TRAVELLING"
-                },
-                {
-                  "code": "PARENT_NOT_AT_HOME",
-                  "name": "HCM_CLOSE_HOUSEHOLD_WHERE_PARENT_NOT_HOME"
+                  "code": "UNIQUE_BENEFICIARY_ID",
+                  "name": "UNIQUE_BENEFICIARY_ID"
                 }
               ],
-              "label": "HCM_CLOSE_HOUSEHOLD_WHERE_WAS_CHILD_LABEL",
-              "order": 6,
+              "label":
+                  "APPONE_REGISTRATION_BENEFICIARYDETAILS_label_identifiers",
+              "order": 10,
               "value": "",
-              "format": "dropdown",
-              "hidden": false,
+              "format": "idPopulator",
+              "hidden": true,
+              "isMdms": true,
               "tooltip": "",
               "helpText": "",
               "infoText": "",
               "readOnly": false,
-              "fieldName": "whereWasChild",
+              "required": true,
+              "fieldName": "identifiers",
               "mandatory": true,
               "deleteFlag": false,
               "innerLabel": "",
+              "schemaCode": "HCM.ID_TYPE_OPTIONS_POPULATOR",
               "systemDate": false,
-              "validations": [
-                {
-                  "type": "required",
-                  "value": true,
-                  "message": "HCM_VALIDATION_REQUIRED_NOT_EMPTY"
-                }
-              ],
+              "validations": [],
               "errorMessage": "",
+              "includeInForm": true,
               "isMultiSelect": false,
-              "visibilityCondition": {
-                "expression": [
-                  {
-                    "condition":
-                        "closeHouseholdDetails.reasonNotVaccinated=='ABSENT'"
-                  }
-                ]
-              }
-            },
-            {
-              "type": "string",
-              "enums": [
-                {
-                  "code": "RELIGIOUS_BELIEFS",
-                  "name": "HCM_CLOSE_HOUSEHOLD_REFUSAL_RELIGIOUS"
-                },
-                {
-                  "code": "VACCINE_SIDE_EFFECTS",
-                  "name": "HCM_CLOSE_HOUSEHOLD_REFUSAL_SIDE_EFFECTS"
-                },
-                {
-                  "code": "TOO_MANY_DOSES",
-                  "name": "HCM_CLOSE_HOUSEHOLD_REFUSAL_TOO_MANY"
-                },
-                {
-                  "code": "CHILD_WAS_SICK",
-                  "name": "HCM_CLOSE_HOUSEHOLD_REFUSAL_CHILD_SICK"
-                },
-                {
-                  "code": "NOT_DECISION_MAKER",
-                  "name": "HCM_CLOSE_HOUSEHOLD_REFUSAL_NOT_DECISION_MAKER"
-                },
-                {
-                  "code": "AFRICA_IS_POLIO_FREE",
-                  "name": "HCM_CLOSE_HOUSEHOLD_REFUSAL_AFRICA_POLIO_FREE"
-                },
-                {
-                  "code": "CONCERNS_ABOUT_NOPV",
-                  "name": "HCM_CLOSE_HOUSEHOLD_REFUSAL_CONCERNS_NOPV"
-                },
-                {
-                  "code": "CONCERNS_ABOUT_COVID19",
-                  "name": "HCM_CLOSE_HOUSEHOLD_REFUSAL_CONCERNS_COVID"
-                }
-              ],
-              "label": "HCM_CLOSE_HOUSEHOLD_REASON_REFUSAL_LABEL",
-              "order": 7,
-              "value": "",
-              "format": "dropdown",
-              "hidden": false,
-              "tooltip": "",
-              "helpText": "",
-              "infoText": "",
-              "readOnly": false,
-              "fieldName": "reasonForRefusal",
-              "mandatory": true,
-              "deleteFlag": false,
-              "innerLabel": "",
-              "systemDate": false,
-              "validations": [
-                {
-                  "type": "required",
-                  "value": true,
-                  "message": "HCM_VALIDATION_REQUIRED_NOT_EMPTY"
-                }
-              ],
-              "errorMessage": "",
-              "isMultiSelect": false,
-              "visibilityCondition": {
-                "expression": [
-                  {
-                    "condition":
-                        "closeHouseholdDetails.reasonNotVaccinated=='REFUSAL'"
-                  }
-                ]
-              }
+              "required.message":
+                  "APPONE_REGISTRATION_BENEFICIARYDETAILS_label_idpopulator_mandatory_message"
             }
           ],
           "systemDate": null,
-          "actionLabel": "HCM_COMMON_NEXT_BUTTON",
-          "description": "HCM_CLOSE_HOUSEHOLD_DETAILS_DESCRIPTION",
-          "conditions": {
-            "infoCardText": "HCM_CLOSE_HOUSEHOLD_INFO_CARD_TEXT"
-          },
+          "actionLabel": "CLOSEHOUSEHOLD_CLOSEHOUSEHOLDDETAILS_ACTION_LABEL",
+          "description": "CLOSEHOUSEHOLD_CLOSEHOUSEHOLDDETAILS_DESCRIPTION",
           "validations": null,
           "includeInForm": null,
           "isMultiSelect": null,
           "includeInSummary": null
         }
       ],
-      "summary": true,
+      "project": "LLIN-mz",
+      "summary": false,
       "version": 1,
-      "category": "CLOSE_HOUSEHOLD",
       "disabled": false,
       "onAction": [
         {
           "actionType": "FETCH_TRANSFORMER_CONFIG",
           "properties": {
-            "data": [],
+            "data": [
+              {
+                "key": "latestBeneficiaryId",
+                "value": "{{navigation.UNIQUE_BENEFICIARY_ID}}"
+              }
+            ],
             "onError": [
               {
                 "actionType": "SHOW_TOAST",
-                "properties": {"message": "HCM_ERROR_FETCH_CONFIG"}
+                "properties": {"message": "Failed to fetch config."}
               }
             ],
             "configName": "closeHouseholdRegistration"
@@ -347,11 +312,10 @@ final dynamic sampleCloseHouseholdFlows = {
         {
           "actionType": "CREATE_EVENT",
           "properties": {
-            "entity": "HOUSEHOLD, INDIVIDUAL, MEMBER, PROJECTBENEFICIARY",
             "onError": [
               {
                 "actionType": "SHOW_TOAST",
-                "properties": {"message": "HCM_ERROR_CREATE_STOCK"}
+                "properties": {"message": "Failed to create stock."}
               }
             ]
           }
@@ -359,59 +323,559 @@ final dynamic sampleCloseHouseholdFlows = {
         {
           "actionType": "NAVIGATION",
           "properties": {
-            "data": [],
-            "name": "closeHouseholdSuccess",
+            "data": [
+              {
+                "key": "HouseholdClientReferenceId",
+                "value": "{{entities.HouseholdModel.clientReferenceId}}"
+              },
+              {
+                "key": "test0012",
+                "value":
+                    "{{entities.ProjectBeneficiaryModel.clientReferenceId}}"
+              },
+              {
+                "key": "UNIQUE_BENEFICIARY_ID",
+                "value": "{{navigation.UNIQUE_BENEFICIARY_ID}}"
+              }
+            ],
+            "name": "closedHouseholdSummary",
             "type": "TEMPLATE",
             "navigationMode": "popUntilAndReplace",
             "popUntilPageName": "closeHouseholdRegistration",
             "onError": [
               {
                 "actionType": "SHOW_TOAST",
-                "properties": {"message": "HCM_ERROR_NAVIGATION"}
+                "properties": {"message": "Navigation failed."}
               }
             ]
           }
         }
       ],
+      "overView": "CLOSEHOUSEHOLD_SUMMARY_HEADING",
       "isSelected": true,
-      "screenType": "FORM"
+      "screenType": "FORM",
+      "initActions": [
+        {"actionType": "LOAD_UNIQUE_ID_POOL"}
+      ]
     },
     {
       "body": [
         {
           "type": "template",
-          "label": "HCM_CLOSE_HOUSEHOLD_SUCCESS_HEADING",
+          "label": "CLOSEHOUSEHOLD_CLOSEHOUSEHOLDSUCCESS_HEADING",
           "format": "panelCard",
-          "heading": "HCM_CLOSE_HOUSEHOLD_SUCCESS_HEADING",
-          "fieldName": "closeHouseholdSuccess",
-          "mandatory": true,
           "properties": {"type": "success"},
-          "description": "HCM_CLOSE_HOUSEHOLD_SUCCESS_DESCRIPTION",
+          "description": "CLOSEHOUSEHOLD_CLOSEHOUSEHOLDSUCCESS_DESCRIPTION",
           "primaryAction": {
-            "type": "template",
-            "label": "HCM_CLOSE_HOUSEHOLD_SUCCESS_GO_BACK_BUTTON",
-            "format": "button",
-            "hidden": false,
+            "label":
+                "CLOSEHOUSEHOLD_CLOSEHOUSEHOLD_SUCCESS_PRIMARY_ACTION_LABEL",
             "onAction": [
               {
                 "actionType": "NAVIGATION",
-                "properties": {"name": "Home", "type": "HOME"}
+                "properties": {
+                  "data": [
+                    {
+                      "key": "HouseholdClientReferenceId",
+                      "value": "{{navigation.HouseholdClientReferenceId}}"
+                    }
+                  ],
+                  "name": "previewScreen",
+                  "type": "TEMPLATE"
+                }
               }
-            ],
-            "fieldName": "GoHome",
-            "mandatory": true,
-            "properties": {"type": "primary"}
+            ]
+          },
+          "secondaryAction": {
+            "label":
+                "CLOSEHOUSEHOLD_CLOSEHOUSEHOLDSUCCESS_SECONDARY_ACTION_LABEL",
+            "onAction": [
+              {
+                "actionType": "NAVIGATION",
+                "properties": {"type": "HOME"}
+              }
+            ]
           }
         }
       ],
       "name": "closeHouseholdSuccess",
+      "order": 3,
       "footer": [],
-      "header": [],
+      "header": [
+        {
+          "label": "HOUSEHOLD_BACK",
+          "format": "backLink",
+          "onAction": [
+            {"actionType": "BACK_NAVIGATION", "properties": {}}
+          ]
+        }
+      ],
       "heading": "",
-      "category": "CLOSE_HOUSEHOLD",
       "screenType": "TEMPLATE",
       "description": "",
       "initActions": []
+    },
+    {
+      "body": [
+        {
+          "type": "template",
+          "format": "card",
+          "children": [
+            {
+              "data": [
+                {
+                  "key": "CLOSEHOUSEHOLD_CLOSEHOUSEHOLDDETAILS_DATE_LABEL",
+                  "value":
+                      "{{fn:formatDate(contextData.0.HouseholdModel.additionalFields.fields.date, 'date', dd MMM yyyy)}}",
+                  "isActive": true
+                },
+                {
+                  "key":
+                      "CLOSEHOUSEHOLD_CLOSEHOUSEHOLDDETAILS_SETTLEMENT_LABEL",
+                  "value":
+                      "{{contextData.0.HouseholdModel.address.locality.code}}",
+                  "isActive": true
+                },
+                {
+                  "key":
+                      "CLOSEHOUSEHOLD_CLOSEHOUSEHOLDDETAILS_HOUSEHOLD_HEAD_FIRST_NAME_LABEL",
+                  "value":
+                      "{{contextData.0.headIndividual.IndividualModel.name.givenName}}",
+                  "isActive": true
+                },
+                {
+                  "key":
+                      "CLOSEHOUSEHOLD_CLOSEHOUSEHOLDDETAILS_HOUSEHOLD_HEAD_LAST_NAME_LABEL",
+                  "value":
+                      "{{contextData.0.headIndividual.IndividualModel.name.familyName}}",
+                  "isActive": true
+                },
+                {
+                  "key":
+                      "CLOSEHOUSEHOLD_CLOSEHOUSEHOLDDETAILS_GPS_ACCURACY_LABEL",
+                  "value":
+                      "{{contextData.0.HouseholdModel.address.locationAccuracy}}",
+                  "isActive": true
+                }
+              ],
+              "type": "template",
+              "format": "labelPairList",
+              "fieldName": "closeHouseholdDetails"
+            }
+          ],
+          "properties": {"type": "primary", "cardType": "primary"},
+          "schemaCode": null
+        }
+      ],
+      "name": "closedHouseholdSummary",
+      "order": 2,
+      "footer": [
+        {
+          "type": "template",
+          "label": "CLOSEHOUSEHOLD_CLOSEHOUSEHOLDDETAILS_ACTION_LABEL",
+          "format": "button",
+          "onAction": [
+            {
+              "actionType": "NAVIGATION",
+              "properties": {
+                "data": [
+                  {
+                    "key": "ProjectBeneficiaryClientReferenceId",
+                    "value": "{{navigation.test0012}}"
+                  },
+                  {
+                    "key": "HouseholdClientReferenceId",
+                    "value": "{{navigation.HouseholdClientReferenceId}}"
+                  }
+                ],
+                "name": "closeHouseholdSuccess",
+                "type": "TEMPLATE",
+                "navigationMode": "popUntilAndReplace",
+                "popUntilPageName": "closedHouseholdSummary"
+              }
+            }
+          ],
+          "fieldName": "registerBeneficiary",
+          "mandatory": true,
+          "properties": {
+            "size": "large",
+            "type": "primary",
+            "mainAxisSize": "max",
+            "mainAxisAlignment": "center"
+          }
+        }
+      ],
+      "header": [
+        {
+          "label": "HOUSEHOLD_BACK",
+          "format": "backLink",
+          "onAction": [
+            {"actionType": "BACK_NAVIGATION", "properties": {}}
+          ]
+        }
+      ],
+      "heading": "",
+      "category": "REGISTRATION",
+      "navigateTo": null,
+      "screenType": "TEMPLATE",
+      "description": "",
+      "initActions": [
+        {"actionType": "LOAD_UNIQUE_ID_POOL"},
+        {
+          "actionType": "SEARCH_EVENT",
+          "properties": {
+            "data": [
+              {
+                "key": "clientReferenceId",
+                "value": "{{navigation.HouseholdClientReferenceId}}",
+                "operation": "equals"
+              }
+            ],
+            "name": "household",
+            "type": "SEARCH_EVENT"
+          }
+        }
+      ],
+      "wrapperConfig": {
+        "filters": [],
+        "computed": {
+          "currentRunningCycle": {
+            "from":
+                "{{singleton.selectedProject.additionalDetails.projectType.cycles}}",
+            "order": 1,
+            "where": [
+              {"left": "{{startDate}}", "right": "{{now}}", "operator": "lt"},
+              {"left": "{{endDate}}", "right": "{{now}}", "operator": "gt"}
+            ],
+            "select": "{{id}}",
+            "default": -1,
+            "takeFirst": true
+          }
+        },
+        "relations": [
+          {
+            "name": "household",
+            "match": {
+              "field": "clientReferenceId",
+              "equalsFrom": "clientReferenceId"
+            },
+            "entity": "HouseholdModel"
+          },
+          {
+            "name": "headOfHousehold",
+            "match": {
+              "field": "householdClientReferenceId",
+              "equalsFrom": "clientReferenceId"
+            },
+            "entity": "HouseholdMemberModel",
+            "filters": [
+              {"field": "isHeadOfHousehold", "equals": true}
+            ]
+          },
+          {
+            "name": "headIndividual",
+            "match": {
+              "field": "clientReferenceId",
+              "equalsFrom": "headOfHousehold.individualClientReferenceId"
+            },
+            "entity": "IndividualModel"
+          },
+          {
+            "name": "members",
+            "match": {
+              "field": "householdClientReferenceId",
+              "equalsFrom": "clientReferenceId"
+            },
+            "entity": "HouseholdMemberModel",
+            "relations": [
+              {
+                "name": "member",
+                "match": {
+                  "field": "clientReferenceId",
+                  "equalsFrom": "clientReferenceId"
+                },
+                "entity": "HouseholdMemberModel"
+              },
+              {
+                "name": "individual",
+                "match": {
+                  "field": "clientReferenceId",
+                  "equalsFrom": "individualClientReferenceId"
+                },
+                "entity": "IndividualModel"
+              },
+              {
+                "name": "projectBeneficiary",
+                "match": {
+                  "field": "beneficiaryClientReferenceId",
+                  "equalsFrom": "individual.clientReferenceId"
+                },
+                "entity": "ProjectBeneficiaryModel"
+              },
+              {
+                "name": "task",
+                "match": {
+                  "field": "projectBeneficiaryClientReferenceId",
+                  "equalsFrom": "projectBeneficiary.clientReferenceId"
+                },
+                "entity": "TaskModel"
+              },
+              {
+                "name": "hFReferral",
+                "match": {
+                  "field": "beneficiaryId",
+                  "equalsFrom": "individual.identifiers.0.identifierId"
+                },
+                "entity": "HFReferralModel"
+              }
+            ]
+          }
+        ],
+        "rootEntity": "HouseholdModel",
+        "wrapperName": "HouseholdWrapper",
+        "searchConfig": {
+          "select": [
+            "household",
+            "individual",
+            "householdMember",
+            "projectBeneficiary",
+            "task",
+            "hFReferral"
+          ],
+          "primary": "household"
+        }
+      },
+      "submitCondition": null,
+      "preventScreenCapture": false
+    },
+    {
+      "body": [
+        {
+          "type": "template",
+          "format": "card",
+          "children": [
+            {
+              "data": [
+                {
+                  "key": "CLOSEHOUSEHOLD_CLOSEHOUSEHOLDDETAILS_DATE_LABEL",
+                  "value":
+                      "{{fn:formatDate(contextData.0.HouseholdModel.additionalFields.fields.date, 'date', dd MMM yyyy)}}",
+                  "isActive": true
+                },
+                {
+                  "key":
+                      "CLOSEHOUSEHOLD_CLOSEHOUSEHOLDDETAILS_SETTLEMENT_LABEL",
+                  "value":
+                      "{{contextData.0.HouseholdModel.address.locality.code}}",
+                  "isActive": true
+                },
+                {
+                  "key":
+                      "CLOSEHOUSEHOLD_CLOSEHOUSEHOLDDETAILS_HOUSEHOLD_HEAD_FIRST_NAME_LABEL",
+                  "value":
+                      "{{contextData.0.headIndividual.IndividualModel.name.givenName}}",
+                  "isActive": true
+                },
+                {
+                  "key":
+                      "CLOSEHOUSEHOLD_CLOSEHOUSEHOLDDETAILS_HOUSEHOLD_HEAD_LAST_NAME_LABEL",
+                  "value":
+                      "{{contextData.0.headIndividual.IndividualModel.name.familyName}}",
+                  "isActive": true
+                },
+                {
+                  "key":
+                      "CLOSEHOUSEHOLD_CLOSEHOUSEHOLDDETAILS_GPS_ACCURACY_LABEL",
+                  "value":
+                      "{{contextData.0.HouseholdModel.address.locationAccuracy}}",
+                  "isActive": true
+                }
+              ],
+              "type": "template",
+              "format": "labelPairList",
+              "fieldName": "closeHouseholdDetails"
+            }
+          ],
+          "properties": {"type": "primary", "cardType": "primary"},
+          "schemaCode": null
+        }
+      ],
+      "name": "previewScreen",
+      "order": 4,
+      "footer": [
+        {
+          "type": "template",
+          "label":
+              "CLOSEHOUSEHOLD_CLOSEHOUSEHOLDSUCCESS_SECONDARY_ACTION_LABEL",
+          "format": "button",
+          "onAction": [
+            {
+              "actionType": "NAVIGATION",
+              "properties": {
+                "data": [
+                  {
+                    "key": "HouseholdClientReferenceId",
+                    "value": "{{navigation.HouseholdClientReferenceId}}"
+                  }
+                ],
+                "type": "HOME"
+              }
+            }
+          ],
+          "fieldName": "registerBeneficiary",
+          "mandatory": true,
+          "properties": {
+            "size": "large",
+            "type": "primary",
+            "mainAxisSize": "max",
+            "mainAxisAlignment": "center"
+          }
+        }
+      ],
+      "header": [
+        {
+          "label": "HOUSEHOLD_BACK",
+          "format": "backLink",
+          "onAction": [
+            {
+              "actionType": "NAVIGATION",
+              "properties": {"name": "HOME", "type": "TEMPLATE"}
+            }
+          ]
+        }
+      ],
+      "heading": "",
+      "category": "REGISTRATION",
+      "navigateTo": null,
+      "screenType": "TEMPLATE",
+      "description": "",
+      "initActions": [
+        {"actionType": "LOAD_UNIQUE_ID_POOL"},
+        {
+          "actionType": "SEARCH_EVENT",
+          "properties": {
+            "data": [
+              {
+                "key": "clientReferenceId",
+                "value": "{{navigation.HouseholdClientReferenceId}}",
+                "operation": "equals"
+              }
+            ],
+            "name": "household",
+            "type": "SEARCH_EVENT"
+          }
+        }
+      ],
+      "wrapperConfig": {
+        "filters": [],
+        "computed": {
+          "currentRunningCycle": {
+            "from":
+                "{{singleton.selectedProject.additionalDetails.projectType.cycles}}",
+            "order": 1,
+            "where": [
+              {"left": "{{startDate}}", "right": "{{now}}", "operator": "lt"},
+              {"left": "{{endDate}}", "right": "{{now}}", "operator": "gt"}
+            ],
+            "select": "{{id}}",
+            "default": -1,
+            "takeFirst": true
+          }
+        },
+        "relations": [
+          {
+            "name": "household",
+            "match": {
+              "field": "clientReferenceId",
+              "equalsFrom": "clientReferenceId"
+            },
+            "entity": "HouseholdModel"
+          },
+          {
+            "name": "headOfHousehold",
+            "match": {
+              "field": "householdClientReferenceId",
+              "equalsFrom": "clientReferenceId"
+            },
+            "entity": "HouseholdMemberModel",
+            "filters": [
+              {"field": "isHeadOfHousehold", "equals": true}
+            ]
+          },
+          {
+            "name": "headIndividual",
+            "match": {
+              "field": "clientReferenceId",
+              "equalsFrom": "headOfHousehold.individualClientReferenceId"
+            },
+            "entity": "IndividualModel"
+          },
+          {
+            "name": "members",
+            "match": {
+              "field": "householdClientReferenceId",
+              "equalsFrom": "clientReferenceId"
+            },
+            "entity": "HouseholdMemberModel",
+            "relations": [
+              {
+                "name": "member",
+                "match": {
+                  "field": "clientReferenceId",
+                  "equalsFrom": "clientReferenceId"
+                },
+                "entity": "HouseholdMemberModel"
+              },
+              {
+                "name": "individual",
+                "match": {
+                  "field": "clientReferenceId",
+                  "equalsFrom": "individualClientReferenceId"
+                },
+                "entity": "IndividualModel"
+              },
+              {
+                "name": "projectBeneficiary",
+                "match": {
+                  "field": "beneficiaryClientReferenceId",
+                  "equalsFrom": "individual.clientReferenceId"
+                },
+                "entity": "ProjectBeneficiaryModel"
+              },
+              {
+                "name": "task",
+                "match": {
+                  "field": "projectBeneficiaryClientReferenceId",
+                  "equalsFrom": "projectBeneficiary.clientReferenceId"
+                },
+                "entity": "TaskModel"
+              },
+              {
+                "name": "hFReferral",
+                "match": {
+                  "field": "beneficiaryId",
+                  "equalsFrom": "individual.identifiers.0.identifierId"
+                },
+                "entity": "HFReferralModel"
+              }
+            ]
+          }
+        ],
+        "rootEntity": "HouseholdModel",
+        "wrapperName": "HouseholdWrapper",
+        "searchConfig": {
+          "select": [
+            "household",
+            "individual",
+            "householdMember",
+            "projectBeneficiary",
+            "task",
+            "hFReferral"
+          ],
+          "primary": "household"
+        }
+      },
+      "submitCondition": null,
+      "preventScreenCapture": false
     }
-  ]
+  ],
 };

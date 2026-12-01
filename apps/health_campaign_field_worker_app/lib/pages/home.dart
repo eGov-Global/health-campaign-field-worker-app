@@ -2580,6 +2580,7 @@ class _HomePageState extends LocalizedState<HomePage> {
                   config: FlowModuleConfig(
                     schemaKey: 'CLOSEHOUSEHOLD',
                     sampleFlows: sampleCloseHouseholdFlows,
+                    useLocalConfigOnly: true,
                     // closedHouseholdSummary re-runs a household SEARCH_EVENT
                     // on init. Without these mappings the search cannot
                     // hydrate household.address (settlement, GPS accuracy)
