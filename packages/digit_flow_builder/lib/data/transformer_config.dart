@@ -1268,7 +1268,7 @@ final jsonConfig = {
       "HouseholdModel": {
         "mappings": {
           "id": "housing.id",
-          "memberCount": "__value: 2",
+          "memberCount": "__value: 1",
           "latitude": "closeHouseholdDetails.latLng[0]",
           "longitude": "closeHouseholdDetails.latLng[1]",
           "nonRecoverableError": "errors.nonRecoverable",
@@ -1311,7 +1311,7 @@ final jsonConfig = {
           "auditDetails": "__generate:audit",
           "localityCode": "__context:selectedBoundaryCode",
           "additionalFields": {
-            "memberCount": "__value: 2",
+            "memberCount": "__value: 1",
             "locality": "__context:selectedBoundaryCode",
             "localityCode": "__context:selectedBoundaryCode"
           }
