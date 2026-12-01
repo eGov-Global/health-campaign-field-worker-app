@@ -317,6 +317,10 @@ final dynamic sampleInventoryFlows = {
             "entity": "StockModel",
             "condition": {"field": "transactionType", "equals": "RECEIVED"},
             "notExists": true
+          },
+          {
+            "field": "campaignNumber",
+            "equalsFrom": "{{singleton.selectedProject.referenceID}}"
           }
         ],
         "groupBy": "additionalFields.fields.mrnNumber",
@@ -1144,7 +1148,7 @@ final dynamic sampleInventoryFlows = {
           "format": "menu_card",
           "heading":
               "APP_CONFIG_INVENTORY_manageStock_RECORD_STOCK_DAMAGED_HEADING",
-          "visible": false,
+          "visible": "{{fn:hasRole('WAREHOUSE_MANAGER')}} == false",
           "onAction": [
             {
               "actionType": "NAVIGATION",
@@ -1173,7 +1177,7 @@ final dynamic sampleInventoryFlows = {
           "format": "menu_card",
           "heading":
               "APP_CONFIG_INVENTORY_manageStock_RECORD_STOCK_LOSS_HEADING",
-          "visible": false,
+          "visible": "{{fn:hasRole('DISTRIBUTOR')}} == true",
           "onAction": [
             {
               "actionType": "NAVIGATION",
@@ -1201,7 +1205,7 @@ final dynamic sampleInventoryFlows = {
           "icon": "Store",
           "format": "menu_card",
           "heading": "INVENTORY_RECORD_LESS_EXCESS_HEADING",
-          "visible": false,
+          "visible": "{{fn:hasRole('DISTRIBUTOR')}} == true",
           "onAction": [
             {
               "actionType": "NAVIGATION",
@@ -1348,7 +1352,6 @@ final dynamic sampleInventoryFlows = {
           ],
           "module": "INVENTORY",
           "heading": "INVENTORY_STOCK_RECEIPT_DETAILS_HEADING",
-          "project": "CMP-2026-10-30-001379",
           "summary": false,
           "version": 1,
           "onAction": [
@@ -1632,8 +1635,7 @@ final dynamic sampleInventoryFlows = {
             {
               "id": "109d88bf-eaec-4e13-b186-f62783486403",
               "type": "integer",
-              "label":
-                  "CMP-2026-10-30-001379_STOCKRECEIPTDETAILS_STOCKRECEIPTDETAILS.STOCKRECEIPTDETAILS_D85B2AA4-6355-4A30-AA82-F35CD52D633B",
+              "label": "INVENTORY_QUANTITY_RECEIVE_WAREHOUSE_LABEL",
               "order": 8,
               "value": "",
               "active": true,
@@ -1645,8 +1647,7 @@ final dynamic sampleInventoryFlows = {
               "jsonPath": "field_1793360014225",
               "readOnly": false,
               "required": true,
-              "fieldName":
-                  "quantitée_reçue_cmp-2026-10-30-001379_stockreceiptdetails_stockreceiptdetails_9",
+              "fieldName": "quantity_receive",
               "mandatory": false,
               "deleteFlag": true,
               "innerLabel": "",
@@ -1790,7 +1791,6 @@ final dynamic sampleInventoryFlows = {
           }
         }
       ],
-      "project": "CMP-2026-10-30-001379",
       "summary": false,
       "version": 3,
       "disabled": false,
@@ -2025,7 +2025,6 @@ final dynamic sampleInventoryFlows = {
           ],
           "module": "INVENTORY",
           "heading": "INVENTORY_LESS_EXCESS_DETAILS_HEADING",
-          "project": "CMP-2026-10-30-001379",
           "summary": false,
           "version": 1,
           "onAction": [
@@ -2349,7 +2348,6 @@ final dynamic sampleInventoryFlows = {
           ],
           "module": "INVENTORY",
           "heading": "APPONE_MANAGESTOCK_WAREHOUSE_SCREEN_HEADING",
-          "project": "CMP-2026-10-30-001379",
           "summary": false,
           "version": 1,
           "onAction": [
@@ -2575,7 +2573,6 @@ final dynamic sampleInventoryFlows = {
           "preventScreenCapture": false
         }
       ],
-      "project": "CMP-2026-10-30-001379",
       "summary": false,
       "version": 3,
       "disabled": false,
@@ -2717,7 +2714,6 @@ final dynamic sampleInventoryFlows = {
           ],
           "module": "INVENTORY",
           "heading": "APPONE_INVENTORY_STOCKDETAILS_SCREEN_HEADING",
-          "project": "CMP-2026-10-30-001379",
           "summary": false,
           "version": 1,
           "onAction": [
@@ -2932,12 +2928,13 @@ final dynamic sampleInventoryFlows = {
               "type": "string",
               "enums": [
                 {"code": "BUS", "name": "Bus"},
-                {"code": "TRUCK", "name": "Truck"},
-                {
-                  "code": "1d15294d-6afe-4e1a-939a-b4ed8960891e",
-                  "name":
-                      "OPTION_1d15294d-6afe-4e1a-939a-b4ed8960891e_1793359798592"
-                }
+                {"code": "TRUCK", "name": "Camion"},
+                {"code": "PICKUP", "name": "Pick-up"},
+                {"code": "TRAIN", "name": "Train"},
+                {"code": "PIROGUE", "name": "Pirogue"},
+                {"code": "BATEAU", "name": "Bateau"},
+                {"code": "MOTO", "name": "Moto"},
+                {"code": "TRICYCLE", "name": "Tricycle"}
               ],
               "label": "APPONE_INVENTORY_TRANSPORT_LABEL",
               "order": 3,
@@ -2960,12 +2957,13 @@ final dynamic sampleInventoryFlows = {
               "isMultiSelect": false,
               "dropDownOptions": [
                 {"code": "BUS", "name": "Bus"},
-                {"code": "TRUCK", "name": "Truck"},
-                {
-                  "code": "1d15294d-6afe-4e1a-939a-b4ed8960891e",
-                  "name":
-                      "OPTION_1d15294d-6afe-4e1a-939a-b4ed8960891e_1793359798592"
-                }
+                {"code": "TRUCK", "name": "Camion"},
+                {"code": "PICKUP", "name": "Pick-up"},
+                {"code": "TRAIN", "name": "Train"},
+                {"code": "PIROGUE", "name": "Pirogue"},
+                {"code": "BATEAU", "name": "Bateau"},
+                {"code": "MOTO", "name": "Moto"},
+                {"code": "TRICYCLE", "name": "Tricycle"}
               ]
             },
             {
@@ -3025,7 +3023,6 @@ final dynamic sampleInventoryFlows = {
           ],
           "module": "INVENTORY",
           "heading": "APPONE_MANAGESTOCK_WAREHOUSE_SCREEN_HEADING",
-          "project": "CMP-2026-10-30-001379",
           "summary": false,
           "version": 1,
           "onAction": [
@@ -3305,7 +3302,6 @@ final dynamic sampleInventoryFlows = {
           ],
           "module": "INVENTORY",
           "heading": "APPONE_INVENTORY_PRODUCTDETAILS_SCREEN_HEADING",
-          "project": "CMP-2026-10-30-001379",
           "summary": false,
           "version": 1,
           "onAction": [
@@ -3818,7 +3814,6 @@ final dynamic sampleInventoryFlows = {
           "conditionalNavigateTo": null
         }
       ],
-      "project": "CMP-2026-10-30-001379",
       "summary": false,
       "version": 3,
       "disabled": false,

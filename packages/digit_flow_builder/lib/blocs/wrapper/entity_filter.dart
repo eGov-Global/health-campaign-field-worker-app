@@ -11,6 +11,17 @@ class EntityFilter {
 
   EntityFilter(this._resolver, {this.screenKey});
 
+  /// Value of [field] on [entity], or null when it isn't set. Models leave
+  /// null fields out of `toMap()` and the accessor throws for those, which
+  /// would abort the whole wrapper build because of a single row.
+  dynamic _fieldValueOrNull(dynamic entity, String field) {
+    try {
+      return EnhancedEntityFieldAccessor.getFieldValue(entity, field);
+    } on Exception {
+      return null;
+    }
+  }
+
   /// Checks whether a root entity passes all configured filters.
   bool passesFilters(
     dynamic root,
@@ -37,7 +48,7 @@ class EntityFilter {
       final equalsFrom = filter['equalsFrom'] as String?;
 
       if (!filter.containsKey('entity')) {
-        final value = EnhancedEntityFieldAccessor.getFieldValue(root, field);
+        final value = _fieldValueOrNull(root, field);
 
         // Handle equalsFrom with template resolution
         if (equalsFrom != null) {
