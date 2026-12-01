@@ -819,6 +819,7 @@ final dynamic sampleBednetFlows = {
                   "type": "template",
                   "label": "REGISTRATION_EDIT_HOUSEHOLD_BUTTON_LABEL",
                   "format": "button",
+                  "disabled": "{{fn:disableEdit(tasks)}} == true",
                   "onAction": [
                     {
                       "actionType": "REVERSE_TRANSFORM",
@@ -962,6 +963,8 @@ final dynamic sampleBednetFlows = {
                         "type": "template",
                         "label": "REGISTRATION_EDIT_INDIVIDUAL_BUTTON_LABEL",
                         "format": "button",
+                        "disabled":
+                            "{{fn:isHead(item.member)}} == true && {{fn:disableEdit(tasks)}} == true",
                         "onAction": [
                           {
                             "actionType": "REVERSE_TRANSFORM",
