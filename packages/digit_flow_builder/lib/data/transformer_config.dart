@@ -52,6 +52,7 @@ final jsonConfig = {
             "childrenCount": "householdDetails.childrenCount",
             "pregnantWomenCount": "householdDetails.pregnantWomenCount",
             "memberCount": "householdDetails.memberCount",
+            "tag": "beneficiaryDetails.scanner",
             "locality": "__context:selectedBoundaryCode",
             "localityCode": "__context:selectedBoundaryCode",
             // Household head (the beneficiaryDetails page registers the head).
@@ -277,6 +278,7 @@ final jsonConfig = {
             "childrenCount": "householdDetails.childrenCount",
             "pregnantWomenCount": "householdDetails.pregnantWomenCount",
             "memberCount": "householdDetails.memberCount",
+            "tag": "beneficiaryDetails.scanner",
             "caregiverConsent": "caregiverConsent.consentToParticipate",
             "negativeConsentReason": "caregiverConsent.negativeConsentReason",
             "locality": "__context:selectedBoundaryCode",
@@ -1312,6 +1314,7 @@ final jsonConfig = {
           "localityCode": "__context:selectedBoundaryCode",
           "additionalFields": {
             "memberCount": "__value: 1",
+            "tag": "closeHouseholdDetails.scanner",
             "headName": "closeHouseholdDetails.headName",
             "familyName": "closeHouseholdDetails.familyname",
             "locality": "__context:selectedBoundaryCode",

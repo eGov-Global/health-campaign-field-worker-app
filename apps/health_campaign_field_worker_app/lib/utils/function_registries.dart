@@ -540,6 +540,10 @@ class FunctionRegistries {
     });
 
     FunctionRegistry.register('getInsufficientStockMessage', (args, stateData) {
+      String formatQty(num value) => value == value.roundToDouble()
+          ? value.toInt().toString()
+          : value.toString();
+
       final result = StockBalanceCache.instance.stockCheckResult;
       if (result is Map) {
         final key = result['key'] as String?;
@@ -549,9 +553,11 @@ class FunctionRegistries {
           for (int i = 0; i < products.length; i++) {
             final p = products[i] as Map<String, dynamic>;
             final name = p['name'] ?? 'Unknown';
-            final required = p['required'] ?? 0;
-            final available = p['available'] ?? 0;
-            message += '\n$name: $required REQUIRED, $available AVAILABLE';
+            final required = num.tryParse(p['required']?.toString() ?? '') ?? 0;
+            final available =
+                num.tryParse(p['available']?.toString() ?? '') ?? 0;
+            message +=
+                '\n$name: ${formatQty(required)} REQUIRED, ${formatQty(available)} AVAILABLE';
           }
           return '$key$message';
         }
@@ -601,7 +607,8 @@ class FunctionRegistries {
       return names.join(', ');
     });
 
-    FunctionRegistry.register('getInsufficientStockRequired', (args, stateData) {
+    FunctionRegistry.register('getInsufficientStockRequired',
+        (args, stateData) {
       final products = insufficientStockProducts();
       if (products.isEmpty) return '';
       return formatQty(sumField('required'));
@@ -666,8 +673,7 @@ class FunctionRegistries {
         return null;
       }
 
-      String? blankToNull(String? v) =>
-          (v == null || v.isEmpty) ? null : v;
+      String? blankToNull(String? v) => (v == null || v.isEmpty) ? null : v;
 
       final payload = <String, dynamic>{
         // Identity fields stay as required strings — these are always set on
@@ -726,8 +732,7 @@ class FunctionRegistries {
       if (mappedCodes.isEmpty) return false;
 
       final withinScope = mappedCodes.any((code) =>
-          scannedBoundary == code ||
-          scannedBoundary.startsWith('${code}_'));
+          scannedBoundary == code || scannedBoundary.startsWith('${code}_'));
       return !withinScope;
     });
   }
