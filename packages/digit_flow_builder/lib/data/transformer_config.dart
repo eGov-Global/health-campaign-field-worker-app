@@ -60,7 +60,9 @@ final jsonConfig = {
             "headName": "beneficiaryDetails.nameOfIndividual",
             "headAge": "__context:headAge",
             "headGender": "beneficiaryDetails.gender",
-            "headMobileNumber": "beneficiaryDetails.phone"
+            "headMobileNumber": "beneficiaryDetails.phone",
+            // Same value as ProjectBeneficiaryModel.tag
+            "tag": "beneficiaryDetails.scanner"
           }
         }
       },
