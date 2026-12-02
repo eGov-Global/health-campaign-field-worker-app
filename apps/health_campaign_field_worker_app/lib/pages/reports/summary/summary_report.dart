@@ -416,6 +416,12 @@ class _SummaryReportPageState extends LocalizedState<SummaryReportPage> {
     final roleCodes = context.loggedInUserRoles.map((role) => role.code);
     final isRegistrar = roleCodes.contains(RolesType.registrar.toValue());
     final isDistributor = roleCodes.contains(RolesType.distributor.toValue());
+    // Registrar-only users don't deliver, so hide the delivery and per-product
+    // stock columns for them. Distributors (including users holding both
+    // roles) see every column.
+    final showDeliveryColumns = isDistributor || !isRegistrar;
+    final visibleProductVariants =
+        showDeliveryColumns ? _productVariants : const <ProductVariantModel>[];
 
     // Build columns: base columns + per-product stock columns
     final columns = <DigitTableColumn>[
@@ -436,10 +442,12 @@ class _SummaryReportPageState extends LocalizedState<SummaryReportPage> {
               localizations.translate(i18.summaryReport.householdsReceiving),
           cellValue: 'hhReceiving',
         ),
-      DigitTableColumn(
-        header: localizations.translate(i18.summaryReport.householdsDelivered),
-        cellValue: 'hhDelivered',
-      ),
+      if (showDeliveryColumns)
+        DigitTableColumn(
+          header:
+              localizations.translate(i18.summaryReport.householdsDelivered),
+          cellValue: 'hhDelivered',
+        ),
       // DigitTableColumn(
       //   header: localizations.translate(i18.summaryReport.childrenTreated),
       //   cellValue: 'childrenTreated',
@@ -452,7 +460,7 @@ class _SummaryReportPageState extends LocalizedState<SummaryReportPage> {
     ];
 
     // Add stock columns per product variant
-    for (final pv in _productVariants) {
+    for (final pv in visibleProductVariants) {
       final name = localizations.translate(pv.sku ?? pv.id);
       columns.addAll([
         DigitTableColumn(
@@ -495,10 +503,11 @@ class _SummaryReportPageState extends LocalizedState<SummaryReportPage> {
             row.householdsRegistered.toString(),
             cellKey: 'hhReceiving',
           ),
-        DigitTableData(
-          row.householdsDelivered.toString(),
-          cellKey: 'hhDelivered',
-        ),
+        if (showDeliveryColumns)
+          DigitTableData(
+            row.householdsDelivered.toString(),
+            cellKey: 'hhDelivered',
+          ),
         // DigitTableData(
         //   row.childrenTreated.toString(),
         //   cellKey: 'childrenTreated',
@@ -510,7 +519,7 @@ class _SummaryReportPageState extends LocalizedState<SummaryReportPage> {
       ];
 
       // Add stock cells per product variant
-      for (final pv in _productVariants) {
+      for (final pv in visibleProductVariants) {
         final data = row.stockData[pv.id];
         cells.addAll([
           DigitTableData(
