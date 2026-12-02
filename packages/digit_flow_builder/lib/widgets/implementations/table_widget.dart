@@ -55,12 +55,29 @@ class TableWidget extends ResolvedFlowWidget {
 
     final data = Map<String, dynamic>.from(json['data'] ?? {});
 
-    // Store raw column configuration for later evaluation
-    final rawColumns = (data['columns'] as List<dynamic>?) ?? [];
+    // Keep only columns that are active and pass their own hidden/visible
+    // conditions (e.g. "{{fn:hasRole('DISTRIBUTOR')}} == true"). The same
+    // filtered list drives both headers and row cells so they stay aligned.
+    final rawColumns =
+        ((data['columns'] as List<dynamic>?) ?? []).where((col) {
+      if (col is! Map || col['isActive'] == false) return false;
+      if (col['hidden'] != null &&
+          ConditionalEvaluator.evaluate(col['hidden'], evalContext,
+                  screenKey: resolved.screenKey) ==
+              true) {
+        return false;
+      }
+      if (col['visible'] != null &&
+          ConditionalEvaluator.evaluate(col['visible'], evalContext,
+                  screenKey: resolved.screenKey) ==
+              false) {
+        return false;
+      }
+      return true;
+    }).toList();
 
     // Create column headers with resolved templates
-    final columns =
-        rawColumns.where((col) => col['isActive'] != false).map((col) {
+    final columns = rawColumns.map((col) {
       final cellValue = col['cellValue'];
       final headerTemplate = col['header']?.toString() ?? '';
 
