@@ -90,7 +90,16 @@ class AttendanceLogsLocalRepository
         );
       });
 
-      await super.create(entity, createOpLog: createOpLog);
+      // Draft logs ("save and mark later", uploadToServer == false) stay
+      // local-only, like the original attendance package's save-as-draft.
+      // Re-saving a draft reuses its clientReferenceId, so queuing an oplog on
+      // every save left several create entries for one record: only the
+      // oldest (stale) one synced and the rest could never sync. The log is
+      // queued once, when it is submitted with uploadToServer == true.
+      await super.create(
+        entity,
+        createOpLog: createOpLog && entity.uploadToServer == true,
+      );
     });
   }
 
