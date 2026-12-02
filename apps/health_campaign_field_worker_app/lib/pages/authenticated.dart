@@ -1495,7 +1495,7 @@ class _AuthenticatedPageWrapperState extends State<AuthenticatedPageWrapper>
                 }
               },
               footer: PoweredByDigit(
-                version: Constants().version,
+                version: Constants().displayVersion,
               ),
             ),
           ),

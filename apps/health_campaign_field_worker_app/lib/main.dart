@@ -80,7 +80,7 @@ void main() async {
   _dio = DioClient().dio;
 
   DigitUi.instance.initThemeComponents();
-  await Constants().initialize(info.version);
+  await Constants().initialize(info.version, buildNumber: info.buildNumber);
   _isar = await Constants().isar;
 
   // Initialize encrypted database

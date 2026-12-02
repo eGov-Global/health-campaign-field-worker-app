@@ -62,6 +62,7 @@ import 'utils.dart';
 class Constants {
   late Future<Isar> _isar;
   late String _version;
+  String _buildNumber = '';
   static final Constants _instance = Constants._();
 
   Constants._() {
@@ -72,7 +73,8 @@ class Constants {
     return _instance;
   }
 
-  Future initialize(version) async {
+  Future initialize(version, {String? buildNumber}) async {
+    if (buildNumber != null) _buildNumber = buildNumber;
     await initializeAllMappers();
     setInitialDataOfPackages();
     await _initializeIsar(version);
@@ -80,6 +82,12 @@ class Constants {
 
   String get version {
     return _version;
+  }
+
+  /// Version name with the build number (version code) for display,
+  /// e.g. "2.1.1 (18)". Falls back to the version name alone.
+  String get displayVersion {
+    return _buildNumber.isEmpty ? _version : '$_version ($_buildNumber)';
   }
 
   Future<Isar> get isar {

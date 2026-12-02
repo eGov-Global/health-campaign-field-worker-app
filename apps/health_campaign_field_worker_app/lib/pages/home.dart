@@ -2014,7 +2014,7 @@ class _HomePageState extends LocalizedState<HomePage> {
               footer: Padding(
                 padding: const EdgeInsets.only(bottom: spacer2),
                 child: PoweredByDigit(
-                  version: Constants().version,
+                  version: Constants().displayVersion,
                 ),
               ),
               children: [
