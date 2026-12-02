@@ -1498,7 +1498,15 @@ final jsonConfig = {
             "clientAuditDetails": "__generate:clientAudit",
             "auditDetails": "__generate:audit"
           },
-          "additionalFields": "additionalInfo.fields",
+          // Same additional details as the closed HouseholdModel, so the
+          // CLOSED_HOUSEHOLD task carries the household head and locality.
+          "additionalFields": {
+            "memberCount": "__value: 2",
+            "locality": "__context:selectedBoundaryCode",
+            "localityCode": "__context:selectedBoundaryCode",
+            "headName": "closeHouseholdDetails.headName",
+            "headLastName": "closeHouseholdDetails.familyname"
+          },
           "clientAuditDetails": "__generate:clientAudit",
           "auditDetails": "__generate:audit",
           "localityCode": "__context:selectedBoundaryCode"
