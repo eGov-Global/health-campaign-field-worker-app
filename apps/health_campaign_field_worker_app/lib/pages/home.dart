@@ -3306,6 +3306,10 @@ class _HomePageState extends LocalizedState<HomePage> {
       filteredLabels.remove(i18.home.db);
     }
 
+    if (!isRegistrar) {
+      filteredLabels.remove(i18.home.closedHouseHoldLabel);
+    }
+
     final List<Widget> widgetList = filteredLabels
         .where((label) => homeItemsMap.containsKey(label))
         .map((label) => homeItemsMap[label]!)
