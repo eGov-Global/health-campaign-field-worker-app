@@ -1244,6 +1244,16 @@ final dynamic sampleBednetFlows = {
                   {
                     "key": "headMobileNumber",
                     "value": "{{contextData.0.headIndividual.0.mobileNumber}}"
+                  },
+                  {
+                    "key": "identifierType",
+                    "value":
+                        "{{contextData.0.headIndividual.0.identifiers.0.identifierType}}"
+                  },
+                  {
+                    "key": "identifierId",
+                    "value":
+                        "{{contextData.0.headIndividual.0.identifiers.0.identifierId}}"
                   }
                 ],
                 "name": "DELIVERY",
@@ -2281,7 +2291,12 @@ final dynamic sampleBednetFlows = {
                   {
                     "key": "headMobileNumber",
                     "value": "{{navigation.headMobileNumber}}"
-                  }
+                  },
+                  {
+                    "key": "identifierType",
+                    "value": "{{navigation.identifierType}}"
+                  },
+                  {"key": "identifierId", "value": "{{navigation.identifierId}}"}
                 ],
                 "onError": [
                   {
@@ -2552,7 +2567,12 @@ final dynamic sampleBednetFlows = {
               {
                 "key": "headMobileNumber",
                 "value": "{{navigation.headMobileNumber}}"
-              }
+              },
+              {
+                "key": "identifierType",
+                "value": "{{navigation.identifierType}}"
+              },
+              {"key": "identifierId", "value": "{{navigation.identifierId}}"}
             ],
             "onError": [
               {

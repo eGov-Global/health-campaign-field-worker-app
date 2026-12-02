@@ -585,7 +585,10 @@ final jsonConfig = {
             "headName": "__context:headName",
             "headAge": "__context:headAge",
             "headGender": "__context:headGender",
-            "headMobileNumber": "__context:headMobileNumber"
+            "headMobileNumber": "__context:headMobileNumber",
+            // Household head's first identifier, passed the same way.
+            "identifierType": "__context:identifierType",
+            "identifierId": "__context:identifierId"
           },
           "clientAuditDetails": "__generate:clientAudit",
           "auditDetails": "__generate:audit"
@@ -1319,7 +1322,9 @@ final jsonConfig = {
             // Household head. headName holds the first name, the same key
             // beneficiaryRegistration uses.
             "headName": "closeHouseholdDetails.headName",
-            "headLastName": "closeHouseholdDetails.familyname"
+            "headLastName": "closeHouseholdDetails.familyname",
+            // Same value as ProjectBeneficiaryModel.tag
+            "tag": "closeHouseholdDetails.scanner"
           }
         }
       },
