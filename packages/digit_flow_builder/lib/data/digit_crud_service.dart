@@ -127,7 +127,8 @@ class EntityModelMapMapper extends DynamicEntityModelListener {
         return AttendeeModelMapper.fromMap(normalizedMapAttendance);
       case 'attendance':
       case 'attendanceLog':
-        return AttendanceLogModelMapper.fromMap(normalizedMapAttendance);
+        return AttendanceLogModelMapper.fromMap(
+            _withNestedAuditDetails(normalizedMapAttendance));
       case 'name':
         return NameModelMapper.fromMap(normalizedMap);
       case 'userAction':
@@ -135,6 +136,43 @@ class EntityModelMapMapper extends DynamicEntityModelListener {
       default:
         return EntityModelMapper.fromMap(normalizedMap);
     }
+  }
+
+  /// Nests an attendance log row's flat audit columns into `auditDetails` /
+  /// `clientAuditDetails`.
+  ///
+  /// Without them, a log read here and written back (submitting a saved
+  /// draft) gets no oplog entry, because createOplogEntry skips entities
+  /// without auditDetails, and its audit columns are overwritten with null.
+  /// Each object is added only when its required createdBy and createdTime
+  /// are present, so a row without audit still decodes instead of being
+  /// dropped from the search results.
+  Map<String, dynamic> _withNestedAuditDetails(Map<String, dynamic> map) {
+    final result = Map<String, dynamic>.from(map);
+
+    if (map['auditCreatedBy'] != null && map['auditCreatedTime'] != null) {
+      result['auditDetails'] = {
+        'createdBy': map['auditCreatedBy'],
+        'createdTime': map['auditCreatedTime'],
+        if (map['auditModifiedBy'] != null)
+          'lastModifiedBy': map['auditModifiedBy'],
+        if (map['auditModifiedTime'] != null)
+          'lastModifiedTime': map['auditModifiedTime'],
+      };
+    }
+
+    if (map['clientCreatedBy'] != null && map['clientCreatedTime'] != null) {
+      result['clientAuditDetails'] = {
+        'createdBy': map['clientCreatedBy'],
+        'createdTime': map['clientCreatedTime'],
+        if (map['clientModifiedBy'] != null)
+          'lastModifiedBy': map['clientModifiedBy'],
+        if (map['clientModifiedTime'] != null)
+          'lastModifiedTime': map['clientModifiedTime'],
+      };
+    }
+
+    return result;
   }
 
   /// Temporary normalization function to transform known flat keys

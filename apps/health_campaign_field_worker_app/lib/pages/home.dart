@@ -839,29 +839,31 @@ class _HomePageState extends LocalizedState<HomePage> {
           attendees.map((a) => a.individualId?.toString()).toSet();
       final attendanceLogs = attendanceRegisterModel?.attendanceLog ?? [];
 
-      // Filter logs for the selected entry and exit times that are not yet uploaded
-      final filterAttendanceLogs = attendanceLogs.where((log) {
-        final logTime = log.time;
-        final logUploadToServer = log.uploadToServer;
-        return (logTime == entryTime || logTime == exitTime) &&
-            logUploadToServer != true &&
-            attendeeIds.contains(log.individualId?.toString());
-      }).toList();
+      // Attendees already saved as a draft for this session (logs at the
+      // session's entry/exit time that haven't been uploaded yet).
+      final draftIds = attendanceLogs
+          .where((log) {
+            final logTime = log.time;
+            return (logTime == entryTime || logTime == exitTime) &&
+                log.uploadToServer != true;
+          })
+          .map((log) => log.individualId?.toString())
+          .toSet();
 
-      if (filterAttendanceLogs.isNotEmpty) {
-        // Two logs per attendee (ENTRY + EXIT). Fully-saved when the
-        // pair count matches the attendee count.
-        return attendees.length == (filterAttendanceLogs.length / 2);
-      }
+      // Attendees marked on screen but not saved yet. Only 'present' /
+      // 'absent' count, since createAttendanceLog skips anything else.
+      final markedIds = (attendanceCollection ?? const {})
+          .entries
+          .where((e) => e.value == 'present' || e.value == 'absent')
+          .map((e) => e.key.toString())
+          .toSet();
 
-      // Fresh session: every attendee has an entry in the in-progress
-      // collection. Null-safe on collection so an unset widgetData
-      // doesn't accidentally count as "all marked".
-      final collectionLength = attendanceCollection?.keys
-              .where((id) => attendeeIds.contains(id.toString()))
-              .length ??
-          0;
-      return attendees.isNotEmpty && attendees.length == collectionLength;
+      // A draft can cover some attendees and the current marks the rest
+      // (save-later, then reopen and mark the remaining ones), so Submit
+      // unlocks once every listed attendee is in either set.
+      return attendeeIds.isNotEmpty &&
+          attendeeIds
+              .every((id) => draftIds.contains(id) || markedIds.contains(id));
     });
 
     FunctionRegistry.register('updateAttendeeStatus', (args, stateData) {
@@ -1258,9 +1260,37 @@ class _HomePageState extends LocalizedState<HomePage> {
         return !isMarked;
       }).toList(); // logs that are not marked
 
+      final clientAudit = ClientAuditDetails(
+        createdBy: userUuid,
+        createdTime: now,
+        lastModifiedBy: userUuid,
+        lastModifiedTime: now,
+      );
+      final audit = AuditDetails(
+        createdBy: userUuid,
+        createdTime: now,
+        lastModifiedBy: userUuid,
+        lastModifiedTime: now,
+      );
+
+      // Saved drafts carried into this save/submit. Drafts are kept out of
+      // the oplog, so on submit these are queued for the first time, and
+      // createOplogEntry skips any entity without auditDetails. A draft
+      // re-saved on an older build lost its audit columns, so fill in
+      // whatever is missing and stamp the modification by this user.
       notMarkedAttendanceLogs = notMarkedAttendanceLogs.map((e) {
         return e.copyWith(
           uploadToServer: uploadToServer == 1,
+          auditDetails: e.auditDetails?.copyWith(
+                lastModifiedBy: userUuid,
+                lastModifiedTime: now,
+              ) ??
+              audit,
+          clientAuditDetails: e.clientAuditDetails?.copyWith(
+                lastModifiedBy: userUuid,
+                lastModifiedTime: now,
+              ) ??
+              clientAudit,
         );
       }).toList();
 
@@ -1308,19 +1338,6 @@ class _HomePageState extends LocalizedState<HomePage> {
           if (reasonComment != null && reasonComment.isNotEmpty)
             'manualMarkingComment': reasonComment,
         };
-
-        final clientAudit = ClientAuditDetails(
-          createdBy: userUuid,
-          createdTime: now,
-          lastModifiedBy: userUuid,
-          lastModifiedTime: now,
-        );
-        final audit = AuditDetails(
-          createdBy: userUuid,
-          createdTime: now,
-          lastModifiedBy: userUuid,
-          lastModifiedTime: now,
-        );
 
         // Reuse clientReferenceId from existing log if present (dedup)
         // Mirrors submitAttendanceDetails: match on individualId + registerId + type + time
