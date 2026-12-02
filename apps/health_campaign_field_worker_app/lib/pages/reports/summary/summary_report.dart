@@ -536,6 +536,18 @@ class _SummaryReportPageState extends LocalizedState<SummaryReportPage> {
     }).toList();
 
     final expectedTableHeight = rows.length * 52.0 + 64.0;
+    // ScrollableContent hosts its children in
+    // SliverFillRemaining(hasScrollBody: false), which measures them via
+    // getMaxIntrinsicHeight. A LayoutBuilder cannot answer intrinsic queries,
+    // so the table height is derived from the screen size instead: the table
+    // hugs its rows when they fit and scrolls internally when they don't.
+    final tableHeight = min(
+      expectedTableHeight,
+      MediaQuery.sizeOf(context).height * 0.45,
+    );
+    final tableScrollPhysics = expectedTableHeight > tableHeight
+        ? const ClampingScrollPhysics()
+        : const NeverScrollableScrollPhysics();
 
     return Scaffold(
       body: ScrollableContent(
@@ -604,35 +616,18 @@ class _SummaryReportPageState extends LocalizedState<SummaryReportPage> {
               ),
             )
           else
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: spacer2),
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    final hasBoundedHeight = constraints.hasBoundedHeight &&
-                        constraints.maxHeight.isFinite;
-                    final availableHeight = hasBoundedHeight
-                        ? constraints.maxHeight
-                        : MediaQuery.of(context).size.height * 0.45;
-                    final tableHeight =
-                        min(expectedTableHeight, availableHeight);
-                    final tableScrollPhysics = expectedTableHeight > tableHeight
-                        ? const ClampingScrollPhysics()
-                        : const NeverScrollableScrollPhysics();
-
-                    return DigitTable(
-                      scrollPhysicsForPagination: tableScrollPhysics,
-                      enableBorder: true,
-                      withRowDividers: false,
-                      withColumnDividers: true,
-                      showPagination: false,
-                      showSelectedState: false,
-                      columns: columns,
-                      rows: rows,
-                      tableHeight: tableHeight,
-                    );
-                  },
-                ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: spacer2),
+              child: DigitTable(
+                scrollPhysicsForPagination: tableScrollPhysics,
+                enableBorder: true,
+                withRowDividers: false,
+                withColumnDividers: true,
+                showPagination: false,
+                showSelectedState: false,
+                columns: columns,
+                rows: rows,
+                tableHeight: tableHeight,
               ),
             ),
           const SizedBox(height: spacer2),
