@@ -23,15 +23,11 @@ class FlowModuleConfig {
   /// Nested model mappings for the CRUD service
   final List<NestedModelMapping> nestedModelMappings;
 
-  /// When true, bypasses remote/app-config schemas and always uses [sampleFlows].
-  final bool useLocalConfigOnly;
-
   const FlowModuleConfig({
     required this.schemaKey,
     required this.sampleFlows,
     this.relationshipMappings = const [],
     this.nestedModelMappings = const [],
-    this.useLocalConfigOnly = false,
   });
 }
 
@@ -63,30 +59,28 @@ class FlowNavigationUtils {
       // Initialize widget registry
       WidgetRegistry.initialize();
 
-      if (!config.useLocalConfigOnly) {
-        // Get schema from shared preferences
-        final prefs = await SharedPreferences.getInstance();
-        final schemaJsonRaw = prefs.getString('app_config_schemas');
+      // Get schema from shared preferences
+      final prefs = await SharedPreferences.getInstance();
+      final schemaJsonRaw = prefs.getString('app_config_schemas');
 
-        if (schemaJsonRaw != null) {
-          final allSchemas = json.decode(schemaJsonRaw) as Map<String, dynamic>;
-          final moduleSchema = allSchemas[config.schemaKey];
+      if (schemaJsonRaw != null) {
+        final allSchemas = json.decode(schemaJsonRaw) as Map<String, dynamic>;
+        final moduleSchema = allSchemas[config.schemaKey];
 
-          if (moduleSchema != null) {
-            final moduleData = moduleSchema['data'];
-            final flowsData = (moduleData['flows'] as List<dynamic>?)
-                    ?.map((e) => Map<String, dynamic>.from(e as Map))
-                    .toList() ??
-                [];
+        if (moduleSchema != null) {
+          final moduleData = moduleSchema['data'];
+          final flowsData = (moduleData['flows'] as List<dynamic>?)
+                  ?.map((e) => Map<String, dynamic>.from(e as Map))
+                  .toList() ??
+              [];
 
-            FlowRegistry.setConfig(flowsData);
-            NavigationRegistry.setupNavigation(context);
+          FlowRegistry.setConfig(flowsData);
+          NavigationRegistry.setupNavigation(context);
 
-            context.router.push(
-              FlowBuilderHomeRoute(pageName: moduleData["initialPage"]),
-            );
-            return;
-          }
+          context.router.push(
+            FlowBuilderHomeRoute(pageName: moduleData["initialPage"]),
+          );
+          return;
         }
       }
 
