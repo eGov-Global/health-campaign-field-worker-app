@@ -1,5 +1,11 @@
 final dynamic sampleCloseHouseholdFlows = {
   "name": "CLOSEHOUSEHOLD",
+  "initialPage": "closeHouseholdRegistration",
+  "order": 7,
+  "project": "LLIN-mz",
+  "version": 1,
+  "disabled": false,
+  "isSelected": true,
   "flows": [
     {
       "name": "closeHouseholdRegistration",
@@ -306,9 +312,7 @@ final dynamic sampleCloseHouseholdFlows = {
                 "actionType": "SHOW_TOAST",
                 "properties": {"message": "Navigation failed."}
               }
-            ],
-            "navigationMode": "popUntilAndReplace",
-            "popUntilPageName": "closeHouseholdRegistration"
+            ]
           }
         }
       ],
