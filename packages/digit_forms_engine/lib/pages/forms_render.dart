@@ -330,13 +330,11 @@ class _FormsRenderPageState extends LocalizedState<FormsRenderPage> {
                                     continue;
                                   }
                                   final prop = schema.properties?[key];
-                                  final raw = prop?.label ??
-                                      prop?.innerLabel ??
-                                      key;
+                                  final raw =
+                                      prop?.label ?? prop?.innerLabel ?? key;
                                   final translated =
                                       localizations.translate(raw);
-                                  labels.add(translated == raw &&
-                                          raw != key
+                                  labels.add(translated == raw && raw != key
                                       ? raw
                                       : translated);
                                 }
@@ -345,8 +343,8 @@ class _FormsRenderPageState extends LocalizedState<FormsRenderPage> {
 
                               String buildValidationToast() {
                                 final labels = collectInvalidLabels();
-                                final base = localizations.translate(
-                                    'CORE_COMMON_VALIDATION_ERROR');
+                                final base = localizations
+                                    .translate('CORE_COMMON_VALIDATION_ERROR');
                                 final prefix =
                                     base == 'CORE_COMMON_VALIDATION_ERROR'
                                         ? 'Please fill required fields'
@@ -477,6 +475,8 @@ class _FormsRenderPageState extends LocalizedState<FormsRenderPage> {
                                 );
 
                                 if (shouldSubmit) {
+                                  _isSubmitting = false;
+                                  setState(() {});
                                   context.read<FormsBloc>().add(
                                       FormsSubmitEvent(
                                           isEdit: widget.isEdit,
@@ -577,11 +577,12 @@ class _FormsRenderPageState extends LocalizedState<FormsRenderPage> {
                                                 conditions: schema
                                                     .showAlertPopUp?.conditions,
                                                 contextValues: contextValue,
-                                                conditionTemplate: (condition) =>
-                                                    condition.title,
+                                                conditionTemplate:
+                                                    (condition) =>
+                                                        condition.title,
                                               )!),
-                                              description: localizations
-                                                  .translate(
+                                              description:
+                                                  localizations.translate(
                                                       _resolveAlertTemplate(
                                                             template:
                                                                 translateIfPresent(
@@ -610,6 +611,8 @@ class _FormsRenderPageState extends LocalizedState<FormsRenderPage> {
                                                             .showAlertPopUp!
                                                             .primaryActionLabel),
                                                     onPressed: () {
+                                                      _isSubmitting = false;
+                                                      setState(() {});
                                                       context
                                                           .read<FormsBloc>()
                                                           .add(FormsSubmitEvent(
@@ -661,6 +664,8 @@ class _FormsRenderPageState extends LocalizedState<FormsRenderPage> {
                                         });
                                         return; // Skip default logic
                                       } else {
+                                        _isSubmitting = false;
+                                        setState(() {});
                                         context.read<FormsBloc>().add(
                                             FormsSubmitEvent(
                                                 isEdit: widget.isEdit,
@@ -742,8 +747,8 @@ class _FormsRenderPageState extends LocalizedState<FormsRenderPage> {
                                     showCustomPopup(
                                       context: context,
                                       builder: (BuildContext ctx) => Popup(
-                                          title: localizations.translate(
-                                              _resolveAlertTemplate(
+                                          title: localizations
+                                              .translate(_resolveAlertTemplate(
                                             template:
                                                 schema.showAlertPopUp!.title,
                                             conditions: schema
@@ -752,9 +757,10 @@ class _FormsRenderPageState extends LocalizedState<FormsRenderPage> {
                                             conditionTemplate: (condition) =>
                                                 condition.title,
                                           )!),
-                                          description: localizations.translate(
-                                              _resolveAlertTemplate(
-                                                    template: translateIfPresent(
+                                          description: localizations
+                                              .translate(_resolveAlertTemplate(
+                                                    template:
+                                                        translateIfPresent(
                                                       schema.showAlertPopUp
                                                           ?.description,
                                                       localizations,
@@ -819,6 +825,8 @@ class _FormsRenderPageState extends LocalizedState<FormsRenderPage> {
                                       }
                                     });
                                   } else {
+                                    _isSubmitting = false;
+                                    setState(() {});
                                     context.read<FormsBloc>().add(
                                         FormsSubmitEvent(
                                             isEdit: widget.isEdit,
@@ -898,8 +906,8 @@ class _FormsRenderPageState extends LocalizedState<FormsRenderPage> {
                                             .primary2),
                               ),
                               if (schema.description != null &&
-                                  translateIfPresent(schema.description,
-                                          localizations) !=
+                                  translateIfPresent(
+                                          schema.description, localizations) !=
                                       null &&
                                   _resolvePageDescription(schema)
                                       .trim()
@@ -1303,6 +1311,8 @@ class _FormsRenderPageState extends LocalizedState<FormsRenderPage> {
                           ));
                           _isSubmitting = false;
                         } else {
+                          _isSubmitting = false;
+                          setState(() {});
                           context.read<FormsBloc>().add(
                                 FormsSubmitEvent(
                                   isEdit: widget.isEdit,
@@ -1508,7 +1518,8 @@ class _FormsRenderPageState extends LocalizedState<FormsRenderPage> {
         if (RegExp(r'_item_\d+$').hasMatch(fieldName)) {
           // Only create control if it matches THIS entity's suffix
           if (fieldName.endsWith(entitySuffix) &&
-              !controls.containsKey(fieldName) &&  (!isHidden(entry.value) || entry.value.includeInForm == true)) {
+              !controls.containsKey(fieldName) &&
+              (!isHidden(entry.value) || entry.value.includeInForm == true)) {
             controls[fieldName] = buildFormControl(
               fieldName,
               fieldSchema,
@@ -1532,7 +1543,8 @@ class _FormsRenderPageState extends LocalizedState<FormsRenderPage> {
         if (shouldRename) {
           final suffixedFieldName = '$fieldName$entitySuffix';
           // Check if a pre-created field exists for this entity
-          if (originalProperties.containsKey(suffixedFieldName) &&  (!isHidden(entry.value) || entry.value.includeInForm == true)) {
+          if (originalProperties.containsKey(suffixedFieldName) &&
+              (!isHidden(entry.value) || entry.value.includeInForm == true)) {
             // Skip - the pre-created field control will be added when we iterate to it
             continue;
           }
@@ -1546,7 +1558,8 @@ class _FormsRenderPageState extends LocalizedState<FormsRenderPage> {
           );
         } else {
           // Only add once (not per entity)
-          if (!controls.containsKey(fieldName) ||  (!isHidden(entry.value) || entry.value.includeInForm == true)) {
+          if (!controls.containsKey(fieldName) ||
+              (!isHidden(entry.value) || entry.value.includeInForm == true)) {
             controls[fieldName] = buildFormControl(
               fieldName,
               fieldSchema,
@@ -1580,9 +1593,9 @@ class _FormsRenderPageState extends LocalizedState<FormsRenderPage> {
         // the gap between Back and the first card matches the previous page.
         header: const Padding(
           padding: EdgeInsets.only(
-                      left: spacer2,
-                      right: spacer2,
-                    ),
+            left: spacer2,
+            right: spacer2,
+          ),
           child: BackNavigationHelpHeaderWidget(showBackNavigation: true),
         ),
         footer: DigitCard(
@@ -1839,8 +1852,7 @@ class _FormsRenderPageState extends LocalizedState<FormsRenderPage> {
     if (props == null || _separateCardFields(schema) == null) return schema;
     return schema.copyWith(
       properties: Map.fromEntries(
-        props.entries
-            .where((e) => e.value.conditions?['separateCard'] != true),
+        props.entries.where((e) => e.value.conditions?['separateCard'] != true),
       ),
     );
   }
@@ -1855,8 +1867,7 @@ class _FormsRenderPageState extends LocalizedState<FormsRenderPage> {
     for (final entry in props.entries) {
       final raw = entry.value.conditions?['cardGroup'];
       if (raw == null) continue;
-      final groupId =
-          raw is int ? raw : int.tryParse(raw.toString());
+      final groupId = raw is int ? raw : int.tryParse(raw.toString());
       if (groupId == null) continue;
       grouped.putIfAbsent(groupId, () => []).add(entry);
     }
@@ -1958,9 +1969,7 @@ class _FormsRenderPageState extends LocalizedState<FormsRenderPage> {
       children: [
         LabelValueSummary(
           padding: EdgeInsets.zero,
-          heading: schema.label != null
-              ? _resolvePageLabel(schema)
-              : null,
+          heading: schema.label != null ? _resolvePageLabel(schema) : null,
           headingStyle:
               Theme.of(context).digitTextTheme(context).headingXl.copyWith(
                     color: Theme.of(context).colorTheme.primary.primary2,
