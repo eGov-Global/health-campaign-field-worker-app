@@ -180,6 +180,10 @@ final dynamic sampleBednetFlows = {
                       "isMdms": true,
                       "fieldName": "selectedStatus",
                       "properties": {"fullWidth": true},
+                      "optionVisibility": {
+                        "CLOSED_HOUSEHOLD":
+                            "{{fn:hasRole('REGISTRAR')}} == true"
+                      },
                       "schemaCode": "HCM.SEARCH_HOUSEHOLD_FILTERS"
                     }
                   ],
@@ -777,7 +781,18 @@ final dynamic sampleBednetFlows = {
             "task"
           ],
           "primary": "household",
-          "pagination": {"limit": 5, "maxItems": 15}
+          "pagination": {"limit": 5, "maxItems": 15},
+          "baseFilters": [
+            {
+              "key": "status",
+              "root": "task",
+              "value": {
+                "values": ["CLOSED_HOUSEHOLD"]
+              },
+              "operation": "notExists",
+              "applyIf": "{{fn:hasRole('REGISTRAR')}} == false"
+            }
+          ]
         }
       },
       "scrollListener": {

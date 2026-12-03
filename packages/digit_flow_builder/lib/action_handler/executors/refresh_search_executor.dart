@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../flow_builder.dart';
+import '../../utils/base_search_filters.dart';
 import '../../utils/interpolation.dart';
 import 'action_executor.dart';
 
@@ -179,6 +180,7 @@ class RefreshSearchExecutor extends ActionExecutor {
       debugPrint('REFRESH_SEARCH: No filters to apply');
       return contextData;
     }
+    filters.addAll(baseSearchFilters(config, accumulatedFilters));
 
     // Build search params with pagination
     final searchParams = GlobalSearchParameters(

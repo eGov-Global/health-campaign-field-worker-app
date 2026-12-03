@@ -9,6 +9,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../blocs/state_wrapper_builder.dart';
 import '../../flow_builder.dart';
+import '../../utils/base_search_filters.dart';
 import '../../utils/interpolation.dart';
 import '../../utils/utils.dart';
 import 'action_executor.dart';
@@ -278,6 +279,7 @@ class SearchExecutor extends ActionExecutor {
     }
 
     final config = FlowRegistry.getByName(screenKey ?? '');
+    filters.addAll(baseSearchFilters(config, accumulatedFilters));
 
     // Get orderBy from action properties or fall back to config or accumulated state
     SearchOrderBy? orderBy;
@@ -548,6 +550,7 @@ class SearchExecutor extends ActionExecutor {
         coordinates: latLng,
       ));
     }
+    filters.addAll(baseSearchFilters(config, accumulatedFilters));
 
     // Build orderBy
     SearchOrderBy? orderBy;

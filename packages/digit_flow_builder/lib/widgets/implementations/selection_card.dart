@@ -22,10 +22,20 @@ class SelectionCardWidget extends ResolvedFlowWidget {
     final props = Map<String, dynamic>.from(json['properties'] ?? {});
     final localization = LocalizationContext.maybeOf(context);
 
+    // Per-option `visible` conditions keyed by option code, e.g.
+    // {"CLOSED_HOUSEHOLD": "{{fn:hasRole('REGISTRAR')}} == true"}. They sit on
+    // the widget because MDMS replaces `enums` with plain code/name pairs.
+    final optionVisibility =
+        Map<String, dynamic>.from(json['optionVisibility'] ?? {});
+
     final options = data
         .where((item) =>
     item is Map<String, dynamic> &&
         ((item['isActive'] == true) || (item['isActive'] == null)))
+        .where((item) {
+      final condition = optionVisibility[item['code']];
+      return condition == null || resolved.evaluateCondition(condition) != false;
+    })
         .map((item) {
       final map = item as Map<String, dynamic>;
       final name = map['name'] as String? ?? '';
