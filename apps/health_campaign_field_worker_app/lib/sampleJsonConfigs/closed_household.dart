@@ -1,5 +1,11 @@
 final dynamic sampleCloseHouseholdFlows = {
   "name": "CLOSEHOUSEHOLD",
+  "initialPage": "closeHouseholdRegistration",
+  "order": 7,
+  "project": "LLIN-mz",
+  "version": 1,
+  "disabled": false,
+  "isSelected": true,
   "flows": [
     {
       "name": "closeHouseholdRegistration",
@@ -16,42 +22,9 @@ final dynamic sampleCloseHouseholdFlows = {
           "helpText": null,
           "onAction": [
             {
-              "actionType": "FETCH_TRANSFORMER_CONFIG",
-              "properties": {
-                "data": [
-                  {
-                    "key": "latestBeneficiaryId",
-                    "value": "{{navigation.UNIQUE_BENEFICIARY_ID}}"
-                  }
-                ],
-                "onError": [
-                  {
-                    "actionType": "SHOW_TOAST",
-                    "properties": {"message": "Failed to fetch config."}
-                  }
-                ],
-                "configName": "closeHouseholdRegistration"
-              }
-            },
-            {
-              "actionType": "CREATE_EVENT",
-              "properties": {
-                "onError": [
-                  {
-                    "actionType": "SHOW_TOAST",
-                    "properties": {"message": "Failed to create stock."}
-                  }
-                ]
-              }
-            },
-            {
               "actionType": "NAVIGATION",
               "properties": {
                 "data": [
-                  {
-                    "key": "HouseholdClientReferenceId",
-                    "value": "{{entities.HouseholdModel.clientReferenceId}}"
-                  },
                   {
                     "key": "UNIQUE_BENEFICIARY_ID",
                     "value": "{{navigation.UNIQUE_BENEFICIARY_ID}}"
@@ -59,6 +32,26 @@ final dynamic sampleCloseHouseholdFlows = {
                   {
                     "key": "uniqueBeneficiaryIdModel",
                     "value": "{{latestBeneficiaryIdModel}}"
+                  },
+                  {
+                    "key": "closeHouseholdDate",
+                    "value": "{{closeHouseholdDetails.date}}"
+                  },
+                  {
+                    "key": "closeHouseholdSettlement",
+                    "value": "{{closeHouseholdDetails.settlement}}"
+                  },
+                  {
+                    "key": "closeHouseholdHeadName",
+                    "value": "{{closeHouseholdDetails.headName}}"
+                  },
+                  {
+                    "key": "closeHouseholdFamilyName",
+                    "value": "{{closeHouseholdDetails.familyname}}"
+                  },
+                  {
+                    "key": "closeHouseholdGpsAccuracy",
+                    "value": "{{closeHouseholdDetails.latLng}}"
                   }
                 ],
                 "name": "closedHouseholdSummary",
@@ -68,9 +61,7 @@ final dynamic sampleCloseHouseholdFlows = {
                     "actionType": "SHOW_TOAST",
                     "properties": {"message": "Navigation failed."}
                   }
-                ],
-                "navigationMode": "popUntilAndReplace",
-                "popUntilPageName": "closeHouseholdRegistration"
+                ]
               }
             }
           ],
@@ -286,50 +277,32 @@ final dynamic sampleCloseHouseholdFlows = {
       "disabled": false,
       "onAction": [
         {
-          "actionType": "FETCH_TRANSFORMER_CONFIG",
-          "properties": {
-            "data": [
-              {
-                "key": "latestBeneficiaryId",
-                "value": "{{navigation.UNIQUE_BENEFICIARY_ID}}"
-              }
-            ],
-            "onError": [
-              {
-                "actionType": "SHOW_TOAST",
-                "properties": {"message": "Failed to fetch config."}
-              }
-            ],
-            "configName": "closeHouseholdRegistration"
-          }
-        },
-        {
-          "actionType": "CREATE_EVENT",
-          "properties": {
-            "onError": [
-              {
-                "actionType": "SHOW_TOAST",
-                "properties": {"message": "Failed to create stock."}
-              }
-            ]
-          }
-        },
-        {
           "actionType": "NAVIGATION",
           "properties": {
             "data": [
               {
-                "key": "HouseholdClientReferenceId",
-                "value": "{{entities.HouseholdModel.clientReferenceId}}"
-              },
-              {
-                "key": "test0012",
-                "value":
-                    "{{entities.ProjectBeneficiaryModel.clientReferenceId}}"
-              },
-              {
                 "key": "UNIQUE_BENEFICIARY_ID",
                 "value": "{{navigation.UNIQUE_BENEFICIARY_ID}}"
+              },
+              {
+                "key": "closeHouseholdDate",
+                "value": "{{closeHouseholdDetails.date}}"
+              },
+              {
+                "key": "closeHouseholdSettlement",
+                "value": "{{closeHouseholdDetails.settlement}}"
+              },
+              {
+                "key": "closeHouseholdHeadName",
+                "value": "{{closeHouseholdDetails.headName}}"
+              },
+              {
+                "key": "closeHouseholdFamilyName",
+                "value": "{{closeHouseholdDetails.familyname}}"
+              },
+              {
+                "key": "closeHouseholdGpsAccuracy",
+                "value": "{{closeHouseholdDetails.latLng}}"
               }
             ],
             "name": "closedHouseholdSummary",
@@ -339,9 +312,7 @@ final dynamic sampleCloseHouseholdFlows = {
                 "actionType": "SHOW_TOAST",
                 "properties": {"message": "Navigation failed."}
               }
-            ],
-            "navigationMode": "popUntilAndReplace",
-            "popUntilPageName": "closeHouseholdRegistration"
+            ]
           }
         }
       ],
@@ -418,36 +389,31 @@ final dynamic sampleCloseHouseholdFlows = {
               "data": [
                 {
                   "key": "CLOSEHOUSEHOLD_CLOSEHOUSEHOLDDETAILS_DATE_LABEL",
-                  "value":
-                      "{{fn:formatDate(contextData.0.HouseholdModel.additionalFields.fields.date, 'date', dd MMM yyyy)}}",
+                  "value": "{{navigation.closeHouseholdDate}}",
                   "isActive": true
                 },
                 {
                   "key":
                       "CLOSEHOUSEHOLD_CLOSEHOUSEHOLDDETAILS_SETTLEMENT_LABEL",
-                  "value":
-                      "{{contextData.0.HouseholdModel.address.locality.code}}",
+                  "value": "{{navigation.closeHouseholdSettlement}}",
                   "isActive": true
                 },
                 {
                   "key":
                       "CLOSEHOUSEHOLD_CLOSEHOUSEHOLDDETAILS_HOUSEHOLD_HEAD_FIRST_NAME_LABEL",
-                  "value":
-                      "{{contextData.0.headIndividual.IndividualModel.name.givenName}}",
+                  "value": "{{navigation.closeHouseholdHeadName}}",
                   "isActive": true
                 },
                 {
                   "key":
                       "CLOSEHOUSEHOLD_CLOSEHOUSEHOLDDETAILS_HOUSEHOLD_HEAD_LAST_NAME_LABEL",
-                  "value":
-                      "{{contextData.0.headIndividual.IndividualModel.name.familyName}}",
+                  "value": "{{navigation.closeHouseholdFamilyName}}",
                   "isActive": true
                 },
                 {
                   "key":
                       "CLOSEHOUSEHOLD_CLOSEHOUSEHOLDDETAILS_GPS_ACCURACY_LABEL",
-                  "value":
-                      "{{contextData.0.HouseholdModel.address.locationAccuracy}}",
+                  "value": "{{navigation.closeHouseholdGpsAccuracy}}",
                   "isActive": true
                 }
               ],
@@ -469,21 +435,52 @@ final dynamic sampleCloseHouseholdFlows = {
           "format": "button",
           "onAction": [
             {
+              "actionType": "FETCH_TRANSFORMER_CONFIG",
+              "properties": {
+                "data": [
+                  {
+                    "key": "latestBeneficiaryId",
+                    "value": "{{navigation.UNIQUE_BENEFICIARY_ID}}"
+                  }
+                ],
+                "onError": [
+                  {
+                    "actionType": "SHOW_TOAST",
+                    "properties": {"message": "Failed to fetch config."}
+                  }
+                ],
+                "configName": "closeHouseholdRegistration"
+              }
+            },
+            {
+              "actionType": "CREATE_EVENT",
+              "properties": {
+                "onError": [
+                  {
+                    "actionType": "SHOW_TOAST",
+                    "properties": {"message": "Failed to create stock."}
+                  }
+                ]
+              }
+            },
+            {
               "actionType": "NAVIGATION",
               "properties": {
                 "data": [
                   {
                     "key": "ProjectBeneficiaryClientReferenceId",
-                    "value": "{{navigation.test0012}}"
+                    "value":
+                        "{{entities.ProjectBeneficiaryModel.clientReferenceId}}"
                   },
                   {
                     "key": "HouseholdClientReferenceId",
-                    "value": "{{navigation.HouseholdClientReferenceId}}"
+                    "value": "{{entities.HouseholdModel.clientReferenceId}}"
                   }
                 ],
                 "name": "closeHouseholdSuccess",
                 "type": "TEMPLATE",
-                "navigationMode": "replace"
+                "navigationMode": "popUntilAndReplace",
+                "popUntilPageName": "closeHouseholdRegistration"
               }
             }
           ],
@@ -497,11 +494,13 @@ final dynamic sampleCloseHouseholdFlows = {
           }
         }
       ],
-      "header": [],
-      "onBack": [
+      "header": [
         {
-          "actionType": "NAVIGATION",
-          "properties": {"type": "HOME", "popUntilRoute": "HomeRoute"}
+          "label": "HOUSEHOLD_BACK",
+          "format": "backLink",
+          "onAction": [
+            {"actionType": "BACK_NAVIGATION", "properties": {}}
+          ]
         }
       ],
       "heading": "",
@@ -869,11 +868,4 @@ final dynamic sampleCloseHouseholdFlows = {
       "preventScreenCapture": false
     }
   ],
-  "order": 2,
-  "active": true,
-  "project": "CMP-2026-11-27-000811",
-  "version": 1,
-  "disabled": false,
-  "isSelected": true,
-  "initialPage": "closeHouseholdRegistration"
 };

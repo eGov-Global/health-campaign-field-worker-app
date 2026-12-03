@@ -396,7 +396,7 @@ class _StockReconciliationCardState
                   InfoCard(
                     type: InfoType.info,
                     description: localizations.translate(
-                      '${context.selectedProject.projectType}_STOCK_RECONCILIATION_INFO_CARD_CONTENT',
+                      '${(context.selectedProject.projectType ?? '').toUpperCase()}_STOCK_RECONCILIATION_INFO_CARD_CONTENT',
                     ),
                     title: localizations
                         .translate('STOCK_RECONCILIATION_INFO_CARD_TITLE'),
