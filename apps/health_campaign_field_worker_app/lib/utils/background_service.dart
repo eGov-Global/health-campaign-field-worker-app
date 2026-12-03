@@ -35,7 +35,7 @@ Future<Isar> isarFuture = Constants().isar;
 Future<void> initializeService(dio, isar) async {
   if (Isar.getInstance('HCM') == null) {
     final info = await PackageInfo.fromPlatform();
-    await Constants().initialize(info.version);
+    await Constants().initialize(info.version, buildNumber: info.buildNumber);
   }
 
   final service = FlutterBackgroundService();
@@ -110,7 +110,7 @@ void onStart(ServiceInstance service) async {
   await envConfig.initialize();
   final info = await PackageInfo.fromPlatform();
   if (Isar.getInstance('HCM') == null) {
-    await Constants().initialize(info.version);
+    await Constants().initialize(info.version, buildNumber: info.buildNumber);
   } else {
     // Isar already open (from isarFuture), but singletons are
     // per-isolate so package data must still be initialised.

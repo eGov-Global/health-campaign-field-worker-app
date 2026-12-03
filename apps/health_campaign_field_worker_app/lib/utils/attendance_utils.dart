@@ -1,8 +1,43 @@
 import 'package:digit_data_model/models/entities/attendance_log.dart';
+import 'package:digit_data_model/models/entities/attendee.dart';
 
 import 'date_util_attendance.dart';
 
 class AttendanceUtils {
+  /// Whether [attendee] can be listed and marked on [selectedDate] (epoch ms,
+  /// today when null): enrolled on or before that day and not de-enrolled yet.
+  ///
+  /// Enrolment is compared by calendar day, so someone enrolled at noon is
+  /// listed for that whole day. A missing date never hides the attendee.
+  ///
+  /// Accepts an [AttendeeModel] or the wrapper's `{entity: AttendeeModel, ...}`
+  /// Map, where the dates live on `entity` unless spread onto the top level.
+  static bool isAttendeeEnrolled(dynamic attendee, [int? selectedDate]) {
+    final fields = attendee is Map ? attendee : const {};
+    final entity = attendee is Map ? attendee['entity'] : attendee;
+    final model = entity is AttendeeModel ? entity : null;
+
+    final enrollmentDate =
+        _toEpoch(fields['enrollmentDate'] ?? model?.enrollmentDate);
+    final denrollmentDate =
+        _toEpoch(fields['denrollmentDate'] ?? model?.denrollmentDate);
+
+    final now = DateTime.now();
+    final day = selectedDate != null
+        ? DateTime.fromMillisecondsSinceEpoch(selectedDate)
+        : now;
+    final nextDay =
+        DateTime(day.year, day.month, day.day + 1).millisecondsSinceEpoch;
+
+    if (enrollmentDate != null && enrollmentDate >= nextDay) return false;
+
+    return denrollmentDate == null ||
+        denrollmentDate >= now.millisecondsSinceEpoch;
+  }
+
+  static int? _toEpoch(dynamic value) =>
+      value is int ? value : int.tryParse(value?.toString() ?? '');
+
   // Helper function matching hasLogWithType logic
   static bool hasLogWithType(attendanceLog, DateTime date, String type) {
     final logTime = type == 'ENTRY'

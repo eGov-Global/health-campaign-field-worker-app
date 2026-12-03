@@ -133,7 +133,8 @@ class _LanguageSelectionPageState extends State<LanguageSelectionPage> {
                             }).toList(),
                             onLanguageChange: (value) async {
                               final info = await PackageInfo.fromPlatform();
-                              Constants().initialize(info.version);
+                              Constants().initialize(info.version,
+                                  buildNumber: info.buildNumber);
                               int index = languages.indexWhere(
                                 (ele) =>
                                     ele.value.toString() ==

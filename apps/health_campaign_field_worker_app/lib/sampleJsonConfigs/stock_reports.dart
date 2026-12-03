@@ -1,79 +1,17 @@
 final dynamic inventoryReportFlows = {
   "name": "STOCKREPORTS",
-  "initialPage": "viewReports",
-  "order": 5,
-  "project": "LLIN-mz",
-  "version": 1,
-  "disabled": false,
-  "isSelected": true,
   "flows": [
     {
-      "screenType": "TEMPLATE",
-      "name": "viewReports",
-      "heading": "STOCKREPORTS_VIEW_REPORTS_HEADING",
-      "description": "STOCKREPORTS_VIEW_REPORTS_DESCRIPTION",
-      "header": [
-        {
-          "type": "template",
-          "format": "backLink",
-          "label": "STOCKREPORTS_VIEW_REPORTS_BACK_BUTTON_LABEL",
-          "onAction": [
-            {"actionType": "BACK_NAVIGATION", "properties": {}}
-          ]
-        }
-      ],
-      "footer": [],
-      "initActions": [
-        {
-          "actionType": "SEARCH_EVENT",
-          "properties": {
-            "type": "SEARCH_EVENT",
-            "name": "projectFacility",
-            "data": [
-              {
-                "key": "projectId",
-                "value": "{{singleton.selectedProject.id}}",
-                "operation": "equals"
-              }
-            ]
-          }
-        }
-      ],
-      "wrapperConfig": {
-        "wrapperName": "InventoryWrapper",
-        "groupByType": true,
-        "rootEntity": "ProjectFacilityModel",
-        "filters": [],
-        "relations": [
-          {
-            "name": "facility",
-            "entity": "FacilityModel",
-            "match": {"field": "id", "equalsFrom": "facilityId"}
-          },
-          {
-            "name": "productVariant",
-            "entity": "ProductVariantModel",
-            "match": {"field": "id", "equalsFrom": "resource"}
-          }
-        ],
-        "searchConfig": {
-          "primary": "projectFacility",
-          "select": ["projectFacility", "facility", "productVariant"]
-        }
-      },
       "body": [
         {
+          "icon": "Assessment",
           "type": "template",
           "format": "menu_card",
           "heading": "STOCKREPORTS_VIEW_REPORTS_STOCK_RECIEVE_HEADING",
-          "description": "STOCKREPORTS_VIEW_REPORTS_STOCK_RECIEVE_DESCRIPTION",
-          "icon": "Assessment",
           "onAction": [
             {
               "actionType": "NAVIGATION",
               "properties": {
-                "type": "TEMPLATE",
-                "name": "reportDetails",
                 "data": [
                   {"key": "reportType", "value": "ISSUED"},
                   {
@@ -81,23 +19,23 @@ final dynamic inventoryReportFlows = {
                     "value": "{{fn:getCurrentFacilities(ProjectFacilityModel)}}"
                   },
                   {"key": "productVariants", "value": "{{ProductVariantModel}}"}
-                ]
+                ],
+                "name": "reportDetails",
+                "type": "TEMPLATE"
               }
             }
-          ]
+          ],
+          "description": "STOCKREPORTS_VIEW_REPORTS_STOCK_RECIEVE_DESCRIPTION"
         },
         {
+          "icon": "Assessment",
           "type": "template",
           "format": "menu_card",
           "heading": "STOCKREPORTS_VIEW_REPORTS_STOCK_ISSUED_HEADING",
-          "description": "STOCKREPORTS_VIEW_REPORTS_STOCK_ISSUED_DESCRIPTION",
-          "icon": "Assessment",
           "onAction": [
             {
               "actionType": "NAVIGATION",
               "properties": {
-                "type": "TEMPLATE",
-                "name": "reportDetails",
                 "data": [
                   {"key": "reportType", "value": "dispatch"},
                   {
@@ -105,23 +43,23 @@ final dynamic inventoryReportFlows = {
                     "value": "{{fn:getCurrentFacilities(ProjectFacilityModel)}}"
                   },
                   {"key": "productVariants", "value": "{{ProductVariantModel}}"}
-                ]
+                ],
+                "name": "reportDetails",
+                "type": "TEMPLATE"
               }
             }
-          ]
+          ],
+          "description": "STOCKREPORTS_VIEW_REPORTS_STOCK_ISSUED_DESCRIPTION"
         },
         {
+          "icon": "Assessment",
           "type": "template",
           "format": "menu_card",
           "heading": "STOCKREPORTS_VIEW_REPORTS_STOCK_RETURNED_HEADING",
-          "description": "STOCKREPORTS_VIEW_REPORTS_STOCK_RETURNED_DESCRIPTION",
-          "icon": "Assessment",
           "onAction": [
             {
               "actionType": "NAVIGATION",
               "properties": {
-                "type": "TEMPLATE",
-                "name": "reportDetails",
                 "data": [
                   {"key": "reportType", "value": "returned"},
                   {
@@ -129,24 +67,24 @@ final dynamic inventoryReportFlows = {
                     "value": "{{fn:getCurrentFacilities(ProjectFacilityModel)}}"
                   },
                   {"key": "productVariants", "value": "{{ProductVariantModel}}"}
-                ]
+                ],
+                "name": "reportDetails",
+                "type": "TEMPLATE"
               }
             }
-          ]
+          ],
+          "description": "STOCKREPORTS_VIEW_REPORTS_STOCK_RETURNED_DESCRIPTION"
         },
         {
+          "icon": "Assessment",
           "type": "template",
           "format": "menu_card",
           "heading": "STOCKREPORTS_VIEW_REPORTS_STOCK_DAMAGED_HEADING",
-          "description": "STOCKREPORTS_VIEW_REPORTS_STOCK_DAMAGED_DESCRIPTION",
           "visible": "{{fn:hasRole('WAREHOUSE_MANAGER')}} == false",
-          "icon": "Assessment",
           "onAction": [
             {
               "actionType": "NAVIGATION",
               "properties": {
-                "type": "TEMPLATE",
-                "name": "reportDetails",
                 "data": [
                   {"key": "reportType", "value": "damage"},
                   {
@@ -154,24 +92,24 @@ final dynamic inventoryReportFlows = {
                     "value": "{{fn:getCurrentFacilities(ProjectFacilityModel)}}"
                   },
                   {"key": "productVariants", "value": "{{ProductVariantModel}}"}
-                ]
+                ],
+                "name": "reportDetails",
+                "type": "TEMPLATE"
               }
             }
-          ]
+          ],
+          "description": "STOCKREPORTS_VIEW_REPORTS_STOCK_DAMAGED_DESCRIPTION"
         },
         {
+          "icon": "Assessment",
           "type": "template",
           "format": "menu_card",
           "heading": "STOCKREPORTS_VIEW_REPORTS_STOCK_LOSS_HEADING",
           "visible": "{{fn:hasRole('DISTRIBUTOR')}} == true",
-          "description": "STOCKREPORTS_VIEW_REPORTS_STOCK_LOSS_DESCRIPTION",
-          "icon": "Assessment",
           "onAction": [
             {
               "actionType": "NAVIGATION",
               "properties": {
-                "type": "TEMPLATE",
-                "name": "reportDetails",
                 "data": [
                   {"key": "reportType", "value": "loss"},
                   {
@@ -179,24 +117,24 @@ final dynamic inventoryReportFlows = {
                     "value": "{{fn:getCurrentFacilities(ProjectFacilityModel)}}"
                   },
                   {"key": "productVariants", "value": "{{ProductVariantModel}}"}
-                ]
+                ],
+                "name": "reportDetails",
+                "type": "TEMPLATE"
               }
             }
-          ]
+          ],
+          "description": "STOCKREPORTS_VIEW_REPORTS_STOCK_LOSS_DESCRIPTION"
         },
         {
+          "icon": "Assessment",
           "type": "template",
           "format": "menu_card",
           "heading": "STOCKREPORTS_VIEW_REPORTS_STOCK_EXCESS_HEADING",
-          "description": "STOCKREPORTS_VIEW_REPORTS_STOCK_EXCESS_DESCRIPTION",
           "visible": "{{fn:hasRole('DISTRIBUTOR')}} == true",
-          "icon": "Assessment",
           "onAction": [
             {
               "actionType": "NAVIGATION",
               "properties": {
-                "type": "TEMPLATE",
-                "name": "reportDetails",
                 "data": [
                   {"key": "reportType", "value": "excess"},
                   {
@@ -204,24 +142,24 @@ final dynamic inventoryReportFlows = {
                     "value": "{{fn:getCurrentFacilities(ProjectFacilityModel)}}"
                   },
                   {"key": "productVariants", "value": "{{ProductVariantModel}}"}
-                ]
+                ],
+                "name": "reportDetails",
+                "type": "TEMPLATE"
               }
             }
-          ]
+          ],
+          "description": "STOCKREPORTS_VIEW_REPORTS_STOCK_EXCESS_DESCRIPTION"
         },
         {
+          "icon": "Assessment",
           "type": "template",
           "format": "menu_card",
           "heading": "STOCKREPORTS_VIEW_REPORTS_STOCK_LESS_HEADING",
-          "description": "STOCKREPORTS_VIEW_REPORTS_STOCK_LESS_DESCRIPTION",
           "visible": "{{fn:hasRole('DISTRIBUTOR')}} == true",
-          "icon": "Assessment",
           "onAction": [
             {
               "actionType": "NAVIGATION",
               "properties": {
-                "type": "TEMPLATE",
-                "name": "reportDetails",
                 "data": [
                   {"key": "reportType", "value": "less"},
                   {
@@ -229,23 +167,23 @@ final dynamic inventoryReportFlows = {
                     "value": "{{fn:getCurrentFacilities(ProjectFacilityModel)}}"
                   },
                   {"key": "productVariants", "value": "{{ProductVariantModel}}"}
-                ]
+                ],
+                "name": "reportDetails",
+                "type": "TEMPLATE"
               }
             }
-          ]
+          ],
+          "description": "STOCKREPORTS_VIEW_REPORTS_STOCK_LESS_DESCRIPTION"
         },
         {
+          "icon": "Assessment",
           "type": "template",
           "format": "menu_card",
           "heading": "STOCKREPORTS_VIEW_REPORTS_STOCK_RECON_HEADING",
-          "description": "STOCKREPORTS_VIEW_REPORTS_STOCK_RECON_DESCRIPTION",
-          "icon": "Assessment",
           "onAction": [
             {
               "actionType": "NAVIGATION",
               "properties": {
-                "type": "TEMPLATE",
-                "name": "reckonReportDetails",
                 "data": [
                   {"key": "reportType", "value": "reconciliation"},
                   {
@@ -253,81 +191,86 @@ final dynamic inventoryReportFlows = {
                     "value": "{{fn:getCurrentFacilities(ProjectFacilityModel)}}"
                   },
                   {"key": "productVariants", "value": "{{ProductVariantModel}}"}
-                ]
+                ],
+                "name": "reckonReportDetails",
+                "type": "TEMPLATE"
               }
             }
-          ]
+          ],
+          "description": "STOCKREPORTS_VIEW_REPORTS_STOCK_RECON_DESCRIPTION"
         }
-      ]
-    },
-    {
-      "screenType": "TEMPLATE",
-      "name": "reportDetails",
-      "heading": "STOCKREPORTS_REPORT_DETAILS_HEADING",
-      "description": "STOCKREPORTS_REPORT_DETAILS_DESCRIPTION",
-      "initActions": [],
-      "wrapperConfig": {
-        "wrapperName": "StockReportWrapper",
-        "groupByType": true,
-        "rootEntity": "Stock",
-        "filters": [],
-        "relations": [],
-        "searchConfig": {
-          "primary": "stock",
-          "select": ["stock"]
-        }
-      },
+      ],
+      "name": "viewReports",
+      "footer": [],
       "header": [
         {
           "type": "template",
+          "label": "STOCKREPORTS_VIEW_REPORTS_BACK_BUTTON_LABEL",
           "format": "backLink",
-          "label": "STOCKREPORTS_REPORT_DETAILS_BACK_BUTTON_LABEL",
           "onAction": [
             {"actionType": "BACK_NAVIGATION", "properties": {}}
           ]
         }
       ],
-      "footer": [
+      "heading": "STOCKREPORTS_VIEW_REPORTS_HEADING",
+      "screenType": "TEMPLATE",
+      "description": "STOCKREPORTS_VIEW_REPORTS_DESCRIPTION",
+      "initActions": [
         {
-          "type": "template",
-          "format": "button",
-          "label": "STOCKREPORTS_REPORT_DETAILS_SECONDARY_ACTION_LABEL",
+          "actionType": "SEARCH_EVENT",
           "properties": {
-            "type": "secondary",
-            "size": "large",
-            "mainAxisSize": "max",
-            "mainAxisAlignment": "center"
-          },
-          "onAction": [
-            {
-              "actionType": "BACK_NAVIGATION",
-              "properties": {"type": "HOME", "name": "HOME"}
-            }
-          ]
+            "data": [
+              {
+                "key": "projectId",
+                "value": "{{singleton.selectedProject.id}}",
+                "operation": "equals"
+              }
+            ],
+            "name": "projectFacility",
+            "type": "SEARCH_EVENT"
+          }
         }
       ],
+      "wrapperConfig": {
+        "filters": [],
+        "relations": [
+          {
+            "name": "facility",
+            "match": {"field": "id", "equalsFrom": "facilityId"},
+            "entity": "FacilityModel"
+          },
+          {
+            "name": "productVariant",
+            "match": {"field": "id", "equalsFrom": "resource"},
+            "entity": "ProductVariantModel"
+          }
+        ],
+        "rootEntity": "ProjectFacilityModel",
+        "groupByType": true,
+        "wrapperName": "InventoryWrapper",
+        "searchConfig": {
+          "select": ["projectFacility", "facility", "productVariant"],
+          "primary": "projectFacility"
+        }
+      }
+    },
+    {
       "body": [
         {
           "type": "template",
           "format": "card",
           "children": [
             {
-              "type": "template",
-              "format": "dropdownTemplate",
-              "label": "STOCKREPORTS_REPORT_DETAILS_SELECT_WAREHOUSE_LABEL",
-              "required": true,
               "key": "selectedFacility",
+              "type": "template",
+              "label": "STOCKREPORTS_REPORT_DETAILS_SELECT_WAREHOUSE_LABEL",
+              "format": "dropdownTemplate",
               "source": "{{navigation.facilities}}",
-              "displayKey": "facilityId",
-              "showWhenSingleOption": true,
-              "valueKey": "facilityId",
               "visible": "{{fn:hasRole('WAREHOUSE_MANAGER')}}",
               "onChange": [
                 {
                   "actionType": "SEARCH_EVENT",
                   "properties": {
-                    "type": "SEARCH_EVENT",
-                    "name": "stock",
                     "data": [
                       {
                         "key": "tenantId",
@@ -356,26 +299,27 @@ final dynamic inventoryReportFlows = {
                         "value": "{{singleton.loggedInUserUuid}}",
                         "operation": "equalsAny"
                       }
-                    ]
+                    ],
+                    "name": "stock",
+                    "type": "SEARCH_EVENT"
                   }
                 }
-              ]
+              ],
+              "required": true,
+              "valueKey": "facilityId",
+              "displayKey": "facilityId",
+              "showWhenSingleOption": true
             },
             {
-              "type": "template",
-              "format": "dropdownTemplate",
-              "label": "STOCKREPORTS_REPORT_DETAILS_SELECT_PRODUCT_LABEL",
-              "required": true,
               "key": "selectedProduct",
+              "type": "template",
+              "label": "STOCKREPORTS_REPORT_DETAILS_SELECT_PRODUCT_LABEL",
+              "format": "dropdownTemplate",
               "source": "{{navigation.productVariants}}",
-              "displayKey": "sku",
-              "valueKey": "id",
               "onChange": [
                 {
                   "actionType": "SEARCH_EVENT",
                   "properties": {
-                    "type": "SEARCH_EVENT",
-                    "name": "stock",
                     "data": [
                       {
                         "key": "tenantId",
@@ -404,35 +348,39 @@ final dynamic inventoryReportFlows = {
                         "value": "{{singleton.loggedInUserUuid}}",
                         "operation": "equalsAny"
                       }
-                    ]
+                    ],
+                    "name": "stock",
+                    "type": "SEARCH_EVENT"
                   }
                 }
-              ]
+              ],
+              "required": true,
+              "valueKey": "id",
+              "displayKey": "sku"
             }
           ]
         },
         {
           "type": "template",
-          "format": "infoCard",
           "label": "STOCK_REPORT_DETAILS_INFO_CARD_LABEL",
-          "description": "STOCK_REPORT_DETAILS_INFO_CARD_DESCRIPTION",
-          "properties": {"type": "info"},
+          "format": "infoCard",
           "visible":
               "{{fn:isEmpty(selectedFacility)}} && {{fn:isEmpty(selectedProduct)}}",
+          "properties": {"type": "info"},
+          "description": "STOCK_REPORT_DETAILS_INFO_CARD_DESCRIPTION"
         },
         {
           "type": "template",
-          "format": "infoCard",
           "label": "STOCK_REPORT_DETAILS_NO_RECORD_FOUND_INFO",
-          "description": "STOCK_REPORT_DETAILS_NO_RECORD_FOUND_DESCRIPTION",
-          "properties": {"type": "info"},
+          "format": "infoCard",
           "visible":
               "{{fn:isEmpty(stock)}} && {{fn:isNotEmpty(selectedFacility)}}",
+          "properties": {"type": "info"},
+          "description": "STOCK_REPORT_DETAILS_NO_RECORD_FOUND_DESCRIPTION"
         },
         {
-          "type": "template",
-          "format": "table",
           "data": {
+            "rows": "{{contextData.0.StockModel}}",
             "source": "StockModel",
             "columns": [
               {
@@ -459,80 +407,75 @@ final dynamic inventoryReportFlows = {
                 "header": "STOCKREPORTS_REPORT_DETAILS_TABLE_HEADER_4_LABEL",
                 "cellValue": "{{item.quantity}}"
               }
-            ],
-            "rows": "{{contextData.0.StockModel}}"
+            ]
+          },
+          "type": "template",
+          "format": "table"
+        }
+      ],
+      "name": "reportDetails",
+      "footer": [
+        {
+          "type": "template",
+          "label": "STOCKREPORTS_REPORT_DETAILS_SECONDARY_ACTION_LABEL",
+          "format": "button",
+          "onAction": [
+            {
+              "actionType": "BACK_NAVIGATION",
+              "properties": {"name": "HOME", "type": "HOME"}
+            }
+          ],
+          "properties": {
+            "size": "large",
+            "type": "secondary",
+            "mainAxisSize": "max",
+            "mainAxisAlignment": "center"
           }
         }
-      ]
-    },
-    {
-      "screenType": "TEMPLATE",
-      "name": "reckonReportDetails",
-      "heading": "STOCKRECON_REPORT_DETAILS_HEADING",
-      "description": "STOCKRECON_REPORT_DETAILS_DESCRIPTION",
-      "initActions": [],
-      "wrapperConfig": {
-        "wrapperName": "StockReconciliationReportWrapper",
-        "groupByType": true,
-        "rootEntity": "StockReconciliation",
-        "filters": [],
-        "relations": [],
-        "searchConfig": {
-          "primary": "stockReconciliation",
-          "select": ["stockReconciliation"]
-        }
-      },
+      ],
       "header": [
         {
           "type": "template",
+          "label": "STOCKREPORTS_REPORT_DETAILS_BACK_BUTTON_LABEL",
           "format": "backLink",
-          "label": "STOCKRECON_REPORT_DETAILS_BACK_BUTTON_LABEL",
           "onAction": [
             {"actionType": "BACK_NAVIGATION", "properties": {}}
           ]
         }
       ],
-      "footer": [
-        {
-          "type": "template",
-          "format": "button",
-          "label": "STOCKRECON_REPORT_DETAILS_SECONDARY_ACTION_LABEL",
-          "properties": {
-            "type": "secondary",
-            "size": "large",
-            "mainAxisSize": "max",
-            "mainAxisAlignment": "center"
-          },
-          "onAction": [
-            {
-              "actionType": "BACK_NAVIGATION",
-              "properties": {"type": "HOME", "name": "HOME"}
-            }
-          ]
+      "heading": "STOCKREPORTS_REPORT_DETAILS_HEADING",
+      "screenType": "TEMPLATE",
+      "description": "STOCKREPORTS_REPORT_DETAILS_DESCRIPTION",
+      "initActions": [],
+      "wrapperConfig": {
+        "filters": [],
+        "relations": [],
+        "rootEntity": "Stock",
+        "groupByType": true,
+        "wrapperName": "StockReportWrapper",
+        "searchConfig": {
+          "select": ["stock"],
+          "primary": "stock"
         }
-      ],
+      }
+    },
+    {
       "body": [
         {
           "type": "template",
           "format": "card",
           "children": [
             {
-              "type": "template",
-              "format": "dropdownTemplate",
-              "label": "STOCKRECON_REPORT_DETAILS_SELECT_WAREHOUSE_LABEL",
-              "required": true,
               "key": "selectedReconFacility",
+              "type": "template",
+              "label": "STOCKRECON_REPORT_DETAILS_SELECT_WAREHOUSE_LABEL",
+              "format": "dropdownTemplate",
               "source": "{{navigation.facilities}}",
-              "displayKey": "facilityId",
-              "showWhenSingleOption": true,
-              "valueKey": "facilityId",
               "visible": "{{fn:hasRole('WAREHOUSE_MANAGER')}}",
               "onChange": [
                 {
                   "actionType": "SEARCH_EVENT",
                   "properties": {
-                    "type": "SEARCH_EVENT",
-                    "name": "stockReconciliation",
                     "data": [
                       {
                         "key": "tenantId",
@@ -549,26 +492,27 @@ final dynamic inventoryReportFlows = {
                         "value": "{{selectedReconFacility}}",
                         "operation": "equals"
                       }
-                    ]
+                    ],
+                    "name": "stockReconciliation",
+                    "type": "SEARCH_EVENT"
                   }
                 }
-              ]
+              ],
+              "required": true,
+              "valueKey": "facilityId",
+              "displayKey": "facilityId",
+              "showWhenSingleOption": true
             },
             {
-              "type": "template",
-              "format": "dropdownTemplate",
-              "label": "STOCKRECONREPORTS_REPORT_DETAILS_SELECT_PRODUCT_LABEL",
-              "required": true,
               "key": "selectedReckonProduct",
+              "type": "template",
+              "label": "STOCKRECONREPORTS_REPORT_DETAILS_SELECT_PRODUCT_LABEL",
+              "format": "dropdownTemplate",
               "source": "{{navigation.productVariants}}",
-              "displayKey": "sku",
-              "valueKey": "id",
               "onChange": [
                 {
                   "actionType": "SEARCH_EVENT",
                   "properties": {
-                    "type": "SEARCH_EVENT",
-                    "name": "stockReconciliation",
                     "data": [
                       {
                         "key": "tenantId",
@@ -585,36 +529,39 @@ final dynamic inventoryReportFlows = {
                         "value": "{{selectedReconFacility}}",
                         "operation": "equals"
                       }
-                    ]
+                    ],
+                    "name": "stockReconciliation",
+                    "type": "SEARCH_EVENT"
                   }
                 }
-              ]
+              ],
+              "required": true,
+              "valueKey": "id",
+              "displayKey": "sku"
             }
           ]
         },
         {
           "type": "template",
-          "format": "infoCard",
           "label": "STOCKRECON_REPORT_DETAILS_INFO_CARD_LABEL",
-          "description": "STOCKRECON_REPORT_DETAILS_INFO_CARD_DESCRIPTION",
-          "properties": {"type": "info"},
+          "format": "infoCard",
           "visible":
               "{{fn:isEmpty(selectedReconFacility)}} && {{fn:isEmpty(selectedReckonProduct)}}",
+          "properties": {"type": "info"},
+          "description": "STOCKRECON_REPORT_DETAILS_INFO_CARD_DESCRIPTION"
         },
         {
           "type": "template",
-          "format": "infoCard",
           "label": "STOCKRECON_REPORT_DETAILS_NO_RECORD_FOUND_INFO",
-          "description":
-              "STOCKRECON_REPORT_DETAILS_NO_RECORD_FOUND_DESCRIPTION",
-          "properties": {"type": "info"},
+          "format": "infoCard",
           "visible":
               "{{fn:isEmpty(stockReconciliation)}} && {{fn:isNotEmpty(selectedReconFacility)}}",
+          "properties": {"type": "info"},
+          "description": "STOCKRECON_REPORT_DETAILS_NO_RECORD_FOUND_DESCRIPTION"
         },
         {
-          "type": "template",
-          "format": "table",
           "data": {
+            "rows": "{{contextData.0.StockReconciliationModel}}",
             "source": "StockReconciliationModel",
             "columns": [
               {
@@ -636,19 +583,23 @@ final dynamic inventoryReportFlows = {
               },
               {
                 "header": "STOCKRECON_REPORT_DETAILS_TABLE_HEADER_5_LABEL",
-                "cellValue": "{{item.additionalFields.fields.stockLost}}"
+                "cellValue": "{{item.additionalFields.fields.stockLost}}",
+                "visible": "{{fn:hasRole('DISTRIBUTOR')}} == true"
               },
               {
                 "header": "STOCKRECON_REPORT_DETAILS_TABLE_HEADER_6_LABEL",
-                "cellValue": "{{item.additionalFields.fields.stockDamaged}}"
+                "cellValue": "{{item.additionalFields.fields.stockDamaged}}",
+                "visible": "{{fn:hasRole('DISTRIBUTOR')}} == true"
               },
               {
                 "header": "STOCKRECON_REPORT_DETAILS_TABLE_HEADER_EXCESS_LABEL",
-                "cellValue": "{{item.additionalFields.fields.stockExcess}}"
+                "cellValue": "{{item.additionalFields.fields.stockExcess}}",
+                "visible": "{{fn:hasRole('DISTRIBUTOR')}} == true"
               },
               {
                 "header": "STOCKRECON_REPORT_DETAILS_TABLE_HEADER_LESS_LABEL",
-                "cellValue": "{{item.additionalFields.fields.stockLess}}"
+                "cellValue": "{{item.additionalFields.fields.stockLess}}",
+                "visible": "{{fn:hasRole('DISTRIBUTOR')}} == true"
               },
               {
                 "header": "STOCKRECON_REPORT_DETAILS_TABLE_HEADER_7_LABEL",
@@ -658,11 +609,64 @@ final dynamic inventoryReportFlows = {
                 "header": "STOCKRECON_REPORT_DETAILS_TABLE_HEADER_8_LABEL",
                 "cellValue": "{{item.calculatedCount}}"
               }
-            ],
-            "rows": "{{contextData.0.StockReconciliationModel}}"
+            ]
+          },
+          "type": "template",
+          "format": "table"
+        }
+      ],
+      "name": "reckonReportDetails",
+      "footer": [
+        {
+          "type": "template",
+          "label": "STOCKRECON_REPORT_DETAILS_SECONDARY_ACTION_LABEL",
+          "format": "button",
+          "onAction": [
+            {
+              "actionType": "BACK_NAVIGATION",
+              "properties": {"name": "HOME", "type": "HOME"}
+            }
+          ],
+          "properties": {
+            "size": "large",
+            "type": "secondary",
+            "mainAxisSize": "max",
+            "mainAxisAlignment": "center"
           }
         }
-      ]
+      ],
+      "header": [
+        {
+          "type": "template",
+          "label": "STOCKRECON_REPORT_DETAILS_BACK_BUTTON_LABEL",
+          "format": "backLink",
+          "onAction": [
+            {"actionType": "BACK_NAVIGATION", "properties": {}}
+          ]
+        }
+      ],
+      "heading": "STOCKRECON_REPORT_DETAILS_HEADING",
+      "screenType": "TEMPLATE",
+      "description": "STOCKRECON_REPORT_DETAILS_DESCRIPTION",
+      "initActions": [],
+      "wrapperConfig": {
+        "filters": [],
+        "relations": [],
+        "rootEntity": "StockReconciliation",
+        "groupByType": true,
+        "wrapperName": "StockReconciliationReportWrapper",
+        "searchConfig": {
+          "select": ["stockReconciliation"],
+          "primary": "stockReconciliation"
+        }
+      }
     }
-  ]
+  ],
+  "order": 7,
+  "active": true,
+  "project": "CMP-2026-12-02-000841",
+  "version": 1,
+  "disabled": false,
+  "isSelected": true,
+  "initialPage": "viewReports"
 };

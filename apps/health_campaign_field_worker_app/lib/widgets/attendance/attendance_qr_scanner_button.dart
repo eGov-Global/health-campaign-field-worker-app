@@ -13,6 +13,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../pages/attendance_qr_scanner.dart';
+import '../../utils/attendance_utils.dart';
 import '../../utils/i18_key_constants.dart' as i18;
 
 class AttendanceQrScannerButton extends ResolvedFlowWidget {
@@ -33,7 +34,10 @@ class AttendanceQrScannerButton extends ResolvedFlowWidget {
     final enableDynamicQRScanning =
         resolved.resolveField(json['enableDynamicQRScanning']) ?? true;
 
-    final attendees = stateData?.modelMap['attendees'] as List<dynamic>? ?? [];
+    // Scanning is only offered for today, so match today's attendee list.
+    final attendees = (stateData?.modelMap['attendees'] as List<dynamic>? ?? [])
+        .where((item) => AttendanceUtils.isAttendeeEnrolled(item))
+        .toList();
 
     final registerId = json['registerId'];
     final props = Map<String, dynamic>.from(json['properties'] ?? {});

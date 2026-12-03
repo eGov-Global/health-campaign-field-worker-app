@@ -64,6 +64,14 @@ void main() {
       gender: Gender.female,
       dateOfBirth: '01/01/$birthYear',
       mobileNumber: '077123456',
+      identifiers: [
+        IdentifierModel(
+          clientReferenceId: 'idf-1',
+          individualClientReferenceId: 'ind-1',
+          identifierType: 'UNIQUE_BENEFICIARY_ID',
+          identifierId: 'GAB-0001',
+        ),
+      ],
     );
     final evalContext = {
       'contextData': [
@@ -90,6 +98,18 @@ void main() {
       resolveValue(
           '{{contextData.0.headIndividual.0.mobileNumber}}', evalContext),
       '077123456',
+    );
+    expect(
+      resolveValue(
+          '{{contextData.0.headIndividual.0.identifiers.0.identifierType}}',
+          evalContext),
+      'UNIQUE_BENEFICIARY_ID',
+    );
+    expect(
+      resolveValue(
+          '{{contextData.0.headIndividual.0.identifiers.0.identifierId}}',
+          evalContext),
+      'GAB-0001',
     );
 
     // A household without a head individual yields null, which the

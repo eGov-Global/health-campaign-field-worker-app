@@ -56,7 +56,7 @@ import '../sampleJsonConfigs/attendance_flows.dart';
 import '../sampleJsonConfigs/closed_household.dart';
 import '../sampleJsonConfigs/complaints.dart';
 import '../sampleJsonConfigs/hf_referral.dart';
-import '../sampleJsonConfigs/inventory_reports.dart';
+import '../sampleJsonConfigs/stock_reports.dart';
 import '../sampleJsonConfigs/manage_stock.dart';
 import '../sampleJsonConfigs/polio_inside_household_monitoring.dart';
 import '../sampleJsonConfigs/polio_lqa_data_collection.dart';
@@ -738,33 +738,11 @@ class _HomePageState extends LocalizedState<HomePage> {
         return (logTime == entryTime || logTime == exitTime);
       }).toList();
 
-      // Drop de-enrolled attendees. The CRUD wrapper (WrapperBuilder) hands
-      // us Maps shaped like {entity: AttendeeModel, individual: [...],
-      // <mappedFields>: ...} — `denrollmentDate` is not spread onto the top
-      // level, it lives on the underlying AttendeeModel under `entity`. Try
-      // both shapes so the filter still works if this ever changes.
-      final nowMs = DateTime.now().millisecondsSinceEpoch;
-      items = items.where((item) {
-        dynamic raw;
-        if (item is Map) {
-          raw = item['denrollmentDate'];
-          if (raw == null && item['entity'] != null) {
-            try {
-              raw = (item['entity'] as dynamic).denrollmentDate;
-            } catch (_) {}
-          }
-        } else {
-          try {
-            raw = (item as dynamic).denrollmentDate;
-          } catch (_) {
-            return true;
-          }
-        }
-        if (raw == null) return true;
-        final deDate = raw is int ? raw : int.tryParse(raw.toString());
-        if (deDate == null) return true;
-        return deDate >= nowMs;
-      }).toList();
+      // Only list attendees whose enrolment covers the selected date.
+      items = items
+          .where(
+              (item) => AttendanceUtils.isAttendeeEnrolled(item, selectedDate))
+          .toList();
 
       items = items.map((item) {
         if (item is Map && item['individualId'] != null) {
@@ -850,45 +828,42 @@ class _HomePageState extends LocalizedState<HomePage> {
 
       final attendanceCollection = widgetData?['attendanceCollection'] as Map?;
 
-      // Match the render-side drop in todayAttendeesList: de-enrolled
-      // attendees are hidden from the marking list, so counting the raw
-      // `attendees` here would lock Submit forever (collectionLength can
-      // never reach the raw count). Keep only actives.
-      final nowMs = DateTime.now().millisecondsSinceEpoch;
-      final attendees =
-          ((attendanceRegisterModel?.attendees ?? []) as List).where((a) {
-        dynamic raw;
-        try {
-          raw = (a as dynamic).denrollmentDate;
-        } catch (_) {
-          return true;
-        }
-        if (raw == null) return true;
-        final deDate = raw is int ? raw : int.tryParse(raw.toString());
-        if (deDate == null) return true;
-        return deDate >= nowMs;
-      }).toList();
+      // Match the render-side filter in todayAttendeesList: attendees not
+      // enrolled on the selected date are hidden from the marking list, so
+      // counting the raw `attendees` (or their logs / marks) here would lock
+      // Submit forever.
+      final attendees = ((attendanceRegisterModel?.attendees ?? []) as List)
+          .where((a) => AttendanceUtils.isAttendeeEnrolled(a, selectedDate))
+          .toList();
+      final attendeeIds =
+          attendees.map((a) => a.individualId?.toString()).toSet();
       final attendanceLogs = attendanceRegisterModel?.attendanceLog ?? [];
 
-      // Filter logs for the selected entry and exit times that are not yet uploaded
-      final filterAttendanceLogs = attendanceLogs.where((log) {
-        final logTime = log.time;
-        final logUploadToServer = log.uploadToServer;
-        return (logTime == entryTime || logTime == exitTime) &&
-            logUploadToServer != true;
-      }).toList();
+      // Attendees already saved as a draft for this session (logs at the
+      // session's entry/exit time that haven't been uploaded yet).
+      final draftIds = attendanceLogs
+          .where((log) {
+            final logTime = log.time;
+            return (logTime == entryTime || logTime == exitTime) &&
+                log.uploadToServer != true;
+          })
+          .map((log) => log.individualId?.toString())
+          .toSet();
 
-      if (filterAttendanceLogs.isNotEmpty) {
-        // Two logs per attendee (ENTRY + EXIT). Fully-saved when the
-        // pair count matches the attendee count.
-        return attendees.length == (filterAttendanceLogs.length / 2);
-      }
+      // Attendees marked on screen but not saved yet. Only 'present' /
+      // 'absent' count, since createAttendanceLog skips anything else.
+      final markedIds = (attendanceCollection ?? const {})
+          .entries
+          .where((e) => e.value == 'present' || e.value == 'absent')
+          .map((e) => e.key.toString())
+          .toSet();
 
-      // Fresh session: every attendee has an entry in the in-progress
-      // collection. Null-safe on collection so an unset widgetData
-      // doesn't accidentally count as "all marked".
-      final collectionLength = attendanceCollection?.length ?? 0;
-      return attendees.isNotEmpty && attendees.length == collectionLength;
+      // A draft can cover some attendees and the current marks the rest
+      // (save-later, then reopen and mark the remaining ones), so Submit
+      // unlocks once every listed attendee is in either set.
+      return attendeeIds.isNotEmpty &&
+          attendeeIds
+              .every((id) => draftIds.contains(id) || markedIds.contains(id));
     });
 
     FunctionRegistry.register('updateAttendeeStatus', (args, stateData) {
@@ -1059,43 +1034,14 @@ class _HomePageState extends LocalizedState<HomePage> {
       return deDate >= DateTime.now().millisecondsSinceEpoch;
     });
 
-    // Count of attendees that are NOT de-enrolled. Mirrors the drop rule in
+    // Count of attendees enrolled today. Uses the same rule as
     // todayAttendeesList so the manageAttendance card count agrees with what
-    // the register-marking list actually renders. Handles both shapes: raw
-    // AttendeeModel objects (manageAttendance wrapper has no nested relations
-    // on `attendees`) and Maps with `entity` (register-marking wrapper wraps
-    // the attendee because of the nested `individual` relation).
+    // the register-marking list renders when it opens on today's date.
     FunctionRegistry.register('activeAttendeesCount', (args, stateData) {
-      if (args.isEmpty || args.first == null) return 0;
-      final list = args.first;
-      if (list is! Iterable) return 0;
-      final nowMs = DateTime.now().millisecondsSinceEpoch;
-      var count = 0;
-      for (final item in list) {
-        dynamic raw;
-        if (item is Map) {
-          raw = item['denrollmentDate'];
-          if (raw == null && item['entity'] != null) {
-            try {
-              raw = (item['entity'] as dynamic).denrollmentDate;
-            } catch (_) {}
-          }
-        } else {
-          try {
-            raw = (item as dynamic).denrollmentDate;
-          } catch (_) {
-            count++;
-            continue;
-          }
-        }
-        if (raw == null) {
-          count++;
-          continue;
-        }
-        final deDate = raw is int ? raw : int.tryParse(raw.toString());
-        if (deDate == null || deDate >= nowMs) count++;
-      }
-      return count;
+      if (args.isEmpty || args.first is! Iterable) return 0;
+      return (args.first as Iterable)
+          .where((item) => AttendanceUtils.isAttendeeEnrolled(item))
+          .length;
     });
 
     FunctionRegistry.register('isLogNotMarked', (args, stateData) {
@@ -1314,9 +1260,37 @@ class _HomePageState extends LocalizedState<HomePage> {
         return !isMarked;
       }).toList(); // logs that are not marked
 
+      final clientAudit = ClientAuditDetails(
+        createdBy: userUuid,
+        createdTime: now,
+        lastModifiedBy: userUuid,
+        lastModifiedTime: now,
+      );
+      final audit = AuditDetails(
+        createdBy: userUuid,
+        createdTime: now,
+        lastModifiedBy: userUuid,
+        lastModifiedTime: now,
+      );
+
+      // Saved drafts carried into this save/submit. Drafts are kept out of
+      // the oplog, so on submit these are queued for the first time, and
+      // createOplogEntry skips any entity without auditDetails. A draft
+      // re-saved on an older build lost its audit columns, so fill in
+      // whatever is missing and stamp the modification by this user.
       notMarkedAttendanceLogs = notMarkedAttendanceLogs.map((e) {
         return e.copyWith(
           uploadToServer: uploadToServer == 1,
+          auditDetails: e.auditDetails?.copyWith(
+                lastModifiedBy: userUuid,
+                lastModifiedTime: now,
+              ) ??
+              audit,
+          clientAuditDetails: e.clientAuditDetails?.copyWith(
+                lastModifiedBy: userUuid,
+                lastModifiedTime: now,
+              ) ??
+              clientAudit,
         );
       }).toList();
 
@@ -1364,19 +1338,6 @@ class _HomePageState extends LocalizedState<HomePage> {
           if (reasonComment != null && reasonComment.isNotEmpty)
             'manualMarkingComment': reasonComment,
         };
-
-        final clientAudit = ClientAuditDetails(
-          createdBy: userUuid,
-          createdTime: now,
-          lastModifiedBy: userUuid,
-          lastModifiedTime: now,
-        );
-        final audit = AuditDetails(
-          createdBy: userUuid,
-          createdTime: now,
-          lastModifiedBy: userUuid,
-          lastModifiedTime: now,
-        );
 
         // Reuse clientReferenceId from existing log if present (dedup)
         // Mirrors submitAttendanceDetails: match on individualId + registerId + type + time
@@ -2070,7 +2031,7 @@ class _HomePageState extends LocalizedState<HomePage> {
               footer: Padding(
                 padding: const EdgeInsets.only(bottom: spacer2),
                 child: PoweredByDigit(
-                  version: Constants().version,
+                  version: Constants().displayVersion,
                 ),
               ),
               children: [
@@ -3361,6 +3322,10 @@ class _HomePageState extends LocalizedState<HomePage> {
 
     if (envConfig.variables.envType == EnvType.prod && kReleaseMode) {
       filteredLabels.remove(i18.home.db);
+    }
+
+    if (!isRegistrar) {
+      filteredLabels.remove(i18.home.closedHouseHoldLabel);
     }
 
     final List<Widget> widgetList = filteredLabels

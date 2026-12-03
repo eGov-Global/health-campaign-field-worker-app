@@ -276,9 +276,32 @@ class _ScreenBuilderState extends State<ScreenBuilder> {
         onSecondaryAction: onSecondaryAction,
       );
     } else if (screenType == 'TEMPLATE') {
-      return LayoutRendererPage(
+      final page = LayoutRendererPage(
         config: config,
         compositeKey: _compositeKey,
+      );
+
+      // Optional screen-level "onBack": actions to run for the system back
+      // button / gesture instead of popping to the previous page.
+      // To leave such a page, use navigationMode "replace": popAndPush and
+      // popUntilAndReplace pop it with maybePop, which would run these actions.
+      final onBack = config['onBack'] as List<dynamic>?;
+      if (onBack == null || onBack.isEmpty) return page;
+
+      return PopScope(
+        canPop: false,
+        onPopInvoked: (didPop) {
+          // Also called when an action pops this page; don't run twice.
+          if (didPop) return;
+          ActionHandler.executeActions(
+            onBack,
+            context,
+            {'wrappers': const [], '_compositeKey': _compositeKey},
+            actionSource: 'onBack',
+            screenKey: screenKey,
+          );
+        },
+        child: page,
       );
     } else {
       return const Center(child: Text('Unsupported screen type'));

@@ -550,46 +550,6 @@ final dynamic sampleBednetFlows = {
               "footerActions": [
                 {
                   "type": "template",
-                  "label":
-                      "REGISTRATION_SEARCH_BENEFICIARY_SKIP_CONTINUE_LABEL",
-                  "format": "button",
-                  "onAction": [
-                    {
-                      "actionType": "CLOSE_POPUP",
-                      "properties": {"parentScreenKey": "searchBeneficiary"}
-                    },
-                    {
-                      "actionType": "NAVIGATION",
-                      "properties": {
-                        "data": [
-                          {"key": "nameOfIndividual", "value": "{{searchBar}}"},
-                          {
-                            "key": "UNIQUE_BENEFICIARY_ID",
-                            "value": "{{latestBeneficiaryId}}"
-                          },
-                          {
-                            "key": "uniqueBeneficiaryIdModel",
-                            "value": "{{latestBeneficiaryIdModel}}"
-                          },
-                          {
-                            "key": "isDistributor",
-                            "value": "{{fn:hasRole('DISTRIBUTOR')}}"
-                          }
-                        ],
-                        "name": "HOUSEHOLD",
-                        "type": "FORM"
-                      }
-                    }
-                  ],
-                  "fieldName": "clearFilter2",
-                  "properties": {
-                    "size": "large",
-                    "type": "secondary",
-                    "mainAxisSize": "max"
-                  }
-                },
-                {
-                  "type": "template",
                   "label": "REGISTRATION_SEARCH_BENEFICIARY_DOWNLOAD_ID",
                   "format": "button",
                   "onAction": [
@@ -859,6 +819,7 @@ final dynamic sampleBednetFlows = {
                   "type": "template",
                   "label": "REGISTRATION_EDIT_HOUSEHOLD_BUTTON_LABEL",
                   "format": "button",
+                  "disabled": "{{fn:disableEdit(tasks)}} == true",
                   "onAction": [
                     {
                       "actionType": "REVERSE_TRANSFORM",
@@ -1002,6 +963,8 @@ final dynamic sampleBednetFlows = {
                         "type": "template",
                         "label": "REGISTRATION_EDIT_INDIVIDUAL_BUTTON_LABEL",
                         "format": "button",
+                        "disabled":
+                            "{{fn:isHead(item.member)}} == true && {{fn:disableEdit(tasks)}} == true",
                         "onAction": [
                           {
                             "actionType": "REVERSE_TRANSFORM",
@@ -1281,6 +1244,16 @@ final dynamic sampleBednetFlows = {
                   {
                     "key": "headMobileNumber",
                     "value": "{{contextData.0.headIndividual.0.mobileNumber}}"
+                  },
+                  {
+                    "key": "identifierType",
+                    "value":
+                        "{{contextData.0.headIndividual.0.identifiers.0.identifierType}}"
+                  },
+                  {
+                    "key": "identifierId",
+                    "value":
+                        "{{contextData.0.headIndividual.0.identifiers.0.identifierId}}"
                   }
                 ],
                 "name": "DELIVERY",
@@ -1716,7 +1689,6 @@ final dynamic sampleBednetFlows = {
           "module": "REGISTRATION",
           "heading":
               "APPONE_REGISTRATION_BENEFICIARYDETAILS_SCREEN_HEADING_addmember",
-          "project": "CMP-2026-10-30-001379",
           "summary": false,
           "version": 1,
           "onAction": [
@@ -2093,7 +2065,6 @@ final dynamic sampleBednetFlows = {
           "conditionalNavigateTo": null
         }
       ],
-      "project": "CMP-2026-10-30-001379",
       "summary": false,
       "version": 5,
       "disabled": false,
@@ -2300,7 +2271,6 @@ final dynamic sampleBednetFlows = {
           ],
           "module": "REGISTRATION",
           "heading": "APPONE_REGISTRATION_DELIVERYDETAILS_SCREEN_HEADING",
-          "project": "CMP-2026-10-30-001379",
           "summary": false,
           "version": 1,
           "onAction": [
@@ -2321,7 +2291,12 @@ final dynamic sampleBednetFlows = {
                   {
                     "key": "headMobileNumber",
                     "value": "{{navigation.headMobileNumber}}"
-                  }
+                  },
+                  {
+                    "key": "identifierType",
+                    "value": "{{navigation.identifierType}}"
+                  },
+                  {"key": "identifierId", "value": "{{navigation.identifierId}}"}
                 ],
                 "onError": [
                   {
@@ -2572,7 +2547,6 @@ final dynamic sampleBednetFlows = {
           "conditionalNavigateTo": null
         }
       ],
-      "project": "CMP-2026-10-30-001379",
       "summary": false,
       "version": 5,
       "disabled": false,
@@ -2593,7 +2567,12 @@ final dynamic sampleBednetFlows = {
               {
                 "key": "headMobileNumber",
                 "value": "{{navigation.headMobileNumber}}"
-              }
+              },
+              {
+                "key": "identifierType",
+                "value": "{{navigation.identifierType}}"
+              },
+              {"key": "identifierId", "value": "{{navigation.identifierId}}"}
             ],
             "onError": [
               {
@@ -2693,7 +2672,6 @@ final dynamic sampleBednetFlows = {
           ],
           "module": "REGISTRATION",
           "heading": "APPONE_REGISTRATION_HOUSEHOLDDETAILS_SCREEN_HEADING",
-          "project": "CMP-2026-10-30-001379",
           "summary": false,
           "version": 1,
           "onAction": [
@@ -2814,19 +2792,19 @@ final dynamic sampleBednetFlows = {
                 {
                   "actionType": "FETCH_TRANSFORMER_CONFIG",
                   "properties": {
+                    "data": [
+                      {
+                        "key": "headAge",
+                        "value":
+                            "{{fn:calculateAgeInYears(formData.beneficiaryDetails.dobPicker)}}"
+                      }
+                    ],
                     "onError": [
                       {
                         "actionType": "SHOW_TOAST",
                         "properties": {
                           "message": "REGISTRATION_HOUSEHOLD_MESSAGE"
                         }
-                      }
-                    ],
-                    "data": [
-                      {
-                        "key": "headAge",
-                        "value":
-                            "{{fn:calculateAgeInYears(formData.beneficiaryDetails.dobPicker)}}"
                       }
                     ],
                     "configName": "beneficiaryRegistration"
@@ -3057,7 +3035,6 @@ final dynamic sampleBednetFlows = {
           ],
           "module": "REGISTRATION",
           "heading": "APPONE_REGISTRATION_BENEFICIARY_LOCATION_SCREEN_HEADING",
-          "project": "CMP-2026-10-30-001379",
           "summary": false,
           "version": 1,
           "onAction": [
@@ -3178,19 +3155,19 @@ final dynamic sampleBednetFlows = {
                 {
                   "actionType": "FETCH_TRANSFORMER_CONFIG",
                   "properties": {
+                    "data": [
+                      {
+                        "key": "headAge",
+                        "value":
+                            "{{fn:calculateAgeInYears(formData.beneficiaryDetails.dobPicker)}}"
+                      }
+                    ],
                     "onError": [
                       {
                         "actionType": "SHOW_TOAST",
                         "properties": {
                           "message": "REGISTRATION_HOUSEHOLD_MESSAGE"
                         }
-                      }
-                    ],
-                    "data": [
-                      {
-                        "key": "headAge",
-                        "value":
-                            "{{fn:calculateAgeInYears(formData.beneficiaryDetails.dobPicker)}}"
                       }
                     ],
                     "configName": "beneficiaryRegistration"
@@ -3564,7 +3541,6 @@ final dynamic sampleBednetFlows = {
           ],
           "module": "REGISTRATION",
           "heading": "APPONE_REGISTRATION_BENEFICIARYDETAILS_SCREEN_HEADING",
-          "project": "CMP-2026-10-30-001379",
           "summary": false,
           "version": 1,
           "onAction": [
@@ -3685,19 +3661,19 @@ final dynamic sampleBednetFlows = {
                 {
                   "actionType": "FETCH_TRANSFORMER_CONFIG",
                   "properties": {
+                    "data": [
+                      {
+                        "key": "headAge",
+                        "value":
+                            "{{fn:calculateAgeInYears(formData.beneficiaryDetails.dobPicker)}}"
+                      }
+                    ],
                     "onError": [
                       {
                         "actionType": "SHOW_TOAST",
                         "properties": {
                           "message": "REGISTRATION_HOUSEHOLD_MESSAGE"
                         }
-                      }
-                    ],
-                    "data": [
-                      {
-                        "key": "headAge",
-                        "value":
-                            "{{fn:calculateAgeInYears(formData.beneficiaryDetails.dobPicker)}}"
                       }
                     ],
                     "configName": "beneficiaryRegistration"
@@ -4128,7 +4104,6 @@ final dynamic sampleBednetFlows = {
           "conditionalNavigateTo": null
         }
       ],
-      "project": "CMP-2026-10-30-001379",
       "summary": false,
       "version": 5,
       "disabled": false,
@@ -4242,17 +4217,17 @@ final dynamic sampleBednetFlows = {
             {
               "actionType": "FETCH_TRANSFORMER_CONFIG",
               "properties": {
-                "onError": [
-                  {
-                    "actionType": "SHOW_TOAST",
-                    "properties": {"message": "REGISTRATION_HOUSEHOLD_MESSAGE"}
-                  }
-                ],
                 "data": [
                   {
                     "key": "headAge",
                     "value":
                         "{{fn:calculateAgeInYears(formData.beneficiaryDetails.dobPicker)}}"
+                  }
+                ],
+                "onError": [
+                  {
+                    "actionType": "SHOW_TOAST",
+                    "properties": {"message": "REGISTRATION_HOUSEHOLD_MESSAGE"}
                   }
                 ],
                 "configName": "beneficiaryRegistration"
@@ -4400,8 +4375,8 @@ final dynamic sampleBednetFlows = {
   ],
   "order": 1,
   "active": true,
-  "project": "CMP-2026-10-30-001379",
-  "version": 5,
+  "project": "CMP-2026-11-27-000811",
+  "version": 1,
   "disabled": false,
   "isSelected": true,
   "initialPage": "searchBeneficiary"

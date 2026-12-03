@@ -61,7 +61,7 @@ final jsonConfig = {
             "headName": "beneficiaryDetails.nameOfIndividual",
             "headAge": "__context:headAge",
             "headGender": "beneficiaryDetails.gender",
-            "headMobileNumber": "beneficiaryDetails.phone"
+            "headMobileNumber": "beneficiaryDetails.phone",
           }
         }
       },
@@ -585,7 +585,10 @@ final jsonConfig = {
             "headName": "__context:headName",
             "headAge": "__context:headAge",
             "headGender": "__context:headGender",
-            "headMobileNumber": "__context:headMobileNumber"
+            "headMobileNumber": "__context:headMobileNumber",
+            // Household head's first identifier, passed the same way.
+            "identifierType": "__context:identifierType",
+            "identifierId": "__context:identifierId"
           },
           "clientAuditDetails": "__generate:clientAudit",
           "auditDetails": "__generate:audit"
@@ -1314,11 +1317,14 @@ final jsonConfig = {
           "localityCode": "__context:selectedBoundaryCode",
           "additionalFields": {
             "memberCount": "__value: 1",
-            "tag": "closeHouseholdDetails.scanner",
-            "headName": "closeHouseholdDetails.headName",
-            "familyName": "closeHouseholdDetails.familyname",
             "locality": "__context:selectedBoundaryCode",
-            "localityCode": "__context:selectedBoundaryCode"
+            "localityCode": "__context:selectedBoundaryCode",
+            // Household head. headName holds the first name, the same key
+            // beneficiaryRegistration uses.
+            "headName": "closeHouseholdDetails.headName",
+            "headLastName": "closeHouseholdDetails.familyname",
+            // Same value as ProjectBeneficiaryModel.tag
+            "tag": "closeHouseholdDetails.scanner"
           }
         }
       },
@@ -1497,7 +1503,15 @@ final jsonConfig = {
             "clientAuditDetails": "__generate:clientAudit",
             "auditDetails": "__generate:audit"
           },
-          "additionalFields": "additionalInfo.fields",
+          // Same additional details as the closed HouseholdModel, so the
+          // CLOSED_HOUSEHOLD task carries the household head and locality.
+          "additionalFields": {
+            "memberCount": "__value: 1",
+            "locality": "__context:selectedBoundaryCode",
+            "localityCode": "__context:selectedBoundaryCode",
+            "headName": "closeHouseholdDetails.headName",
+            "headLastName": "closeHouseholdDetails.familyname"
+          },
           "clientAuditDetails": "__generate:clientAudit",
           "auditDetails": "__generate:audit",
           "localityCode": "__context:selectedBoundaryCode"
