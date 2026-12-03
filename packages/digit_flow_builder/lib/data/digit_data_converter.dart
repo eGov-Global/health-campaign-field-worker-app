@@ -36,8 +36,8 @@ class EntityModelJsonMapper extends DynamicEntityModelListener {
         'StockModel': (json) => StockModelMapper.fromJson(jsonEncode(json)),
         'StockReconciliationModel': (json) =>
             StockReconciliationModelMapper.fromJson(jsonEncode(json)),
-        'PgrServiceModel': (json) =>
-            PgrServiceModelMapper.fromJson(jsonEncode(json)),
+        'PgrServiceModel': (json) => PgrServiceModelMapper.fromJson(
+            jsonEncode(_withJsonAdditionalDetail(json))),
         'PgrComplaintModel': (json) =>
             PgrComplaintModelMapper.fromJson(jsonEncode(json)),
         'PgrAddressModel': (json) =>
@@ -53,4 +53,14 @@ class EntityModelJsonMapper extends DynamicEntityModelListener {
         'UserActionModel': (json) =>
             UserActionModelMapper.fromJson(jsonEncode(json)),
       };
+
+  // PgrServiceModel.additionalDetail is a String, but the transformer builds
+  // it as a map. dart_mappable decodes a map into a String field with
+  // toString(), which is not JSON, so encode it here.
+  static Map<String, dynamic> _withJsonAdditionalDetail(
+      Map<String, dynamic> json) {
+    final detail = json['additionalDetail'];
+    if (detail is! Map) return json;
+    return {...json, 'additionalDetail': jsonEncode(detail)};
+  }
 }
