@@ -111,7 +111,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
               role.code == RolesType.districtSupervisor.toValue() ||
               role.code ==
                   RolesType.distributor
-                      .toValue()) // NOTE: Savings distributor user details for fetching non mobile users
+                      .toValue() || // NOTE: Savings distributor user details for fetching non mobile users
+              // Registrar needs their individual id to look up the
+              // attendance registers used for the attendance QR.
+              role.code == RolesType.registrar.toValue())
           .toList()
           .isNotEmpty) {
         final loggedInIndividual = await individualRemoteRepository.search(
@@ -220,7 +223,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
               role.code == RolesType.districtSupervisor.toValue() ||
               role.code ==
                   RolesType.distributor
-                      .toValue()) // NOTE: Savings distributor user details for fetching non mobile users
+                      .toValue() || // NOTE: Savings distributor user details for fetching non mobile users
+              // Registrar needs their individual id to look up the
+              // attendance registers used for the attendance QR.
+              role.code == RolesType.registrar.toValue())
           .toList()
           .isNotEmpty) {
         final loggedInIndividual = await individualRemoteRepository.search(

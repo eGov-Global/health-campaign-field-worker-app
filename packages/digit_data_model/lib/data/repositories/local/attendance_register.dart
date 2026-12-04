@@ -22,8 +22,11 @@ class AttendanceLocalRepository extends LocalRepository<AttendanceRegisterModel,
       String? targetTag;
 
       if (query.attendeeId != null) {
+        // An individual can be an attendee in more than one register, so
+        // limit to one row — getSingleOrNull() throws on multiple rows.
         final tagResult = await (sql.select(sql.attendee)
-              ..where((tbl) => tbl.individualId.equals(query.attendeeId!)))
+              ..where((tbl) => tbl.individualId.equals(query.attendeeId!))
+              ..limit(1))
             .getSingleOrNull();
 
         targetTag = tagResult?.tag;

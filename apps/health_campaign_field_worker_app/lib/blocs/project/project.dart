@@ -891,6 +891,9 @@ class ProjectBloc extends Bloc<ProjectEvent, ProjectState> {
                   role.code ==
                       RolesType.distributor
                           .toValue() || // NOTE: Distributor also fetches registers for getting his team members (Non-Mobile users)
+                  // Registrar fetches the registers they are enrolled in so
+                  // the attendance QR on the user QR page can be generated.
+                  role.code == RolesType.registrar.toValue() ||
                   role.code == RolesType.teamSupervisor.toValue() ||
                   role.code == RolesType.warehouseManager.toValue(),
             )

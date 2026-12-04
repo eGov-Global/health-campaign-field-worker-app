@@ -61,13 +61,18 @@ class _UserQRDetailsPageState extends LocalizedState<UserQRDetailsPage> {
       child: Scaffold(
         body: BlocBuilder<AuthBloc, AuthState>(
           builder: (context, state) {
+            bool isRegistrar = state.maybeMap(
+              authenticated: (value) => value.userModel.roles
+                  .any((role) => role.code == RolesType.registrar.toValue()),
+              orElse: () => false,
+            );
             bool isDistributor = state.maybeMap(
               authenticated: (value) => value.userModel.roles
                   .any((role) => role.code == RolesType.distributor.toValue()),
               orElse: () => false,
             );
 
-            final List<String> tabs = isDistributor
+            final List<String> tabs = isRegistrar || isDistributor
                 ? [
                     localizations.translate(i18.common.qrInventory),
                     localizations.translate(i18.common.qrAttendance),
@@ -104,7 +109,7 @@ class _UserQRDetailsPageState extends LocalizedState<UserQRDetailsPage> {
                 ],
               ),
               children: [
-                if (isDistributor)
+                if (isRegistrar || isDistributor)
                   Padding(
                     padding: const EdgeInsets.all(spacer2),
                     child: DigitTabBar(
@@ -200,7 +205,12 @@ class _UserQRDetailsPageState extends LocalizedState<UserQRDetailsPage> {
       return attendanceState.maybeWhen(
           orElse: () => const SizedBox.shrink(),
           registerLoaded: (registers, offset, limit) {
-            return registers.isNotEmpty
+            // The logged-in user may be enrolled in several registers; use
+            // the first one where they are still an active attendee.
+            final individual = registers
+                .expand((r) => r.individualList ?? <IndividualModel>[])
+                .firstOrNull;
+            return individual != null
                 ? Column(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
@@ -220,27 +230,12 @@ class _UserQRDetailsPageState extends LocalizedState<UserQRDetailsPage> {
                             child: QrImageView(
                               data: DataMapEncryptor().encryptWithRandomKey(
                                   ScannedIndividualDataModel(
-                                          name: registers.first.individualList!
-                                              .first.name!.givenName!,
-                                          individualId: registers
-                                              .first
-                                              .individualList!
-                                              .first
-                                              .individualId,
-                                          age: getAge(registers
-                                              .first
-                                              .individualList!
-                                              .first
-                                              .dateOfBirth),
+                                          name: individual.name?.givenName ?? '',
+                                          individualId: individual.individualId,
+                                          age: getAge(individual.dateOfBirth),
                                           locality: localizations.translate(
-                                              registers
-                                                      .first
-                                                      .individualList
-                                                      ?.first
-                                                      .address
-                                                      ?.first
-                                                      .locality
-                                                      ?.code ??
+                                              individual.address?.firstOrNull
+                                                      ?.locality?.code ??
                                                   ''),
                                           qrCreatedTime: DateTime.now()
                                               .millisecondsSinceEpoch)
@@ -254,8 +249,7 @@ class _UserQRDetailsPageState extends LocalizedState<UserQRDetailsPage> {
                       const SizedBox(height: spacer4),
                       Center(
                         child: Text(
-                          registers
-                              .first.individualList!.first.name!.givenName!,
+                          individual.name?.givenName ?? '',
                           style: DigitTheme
                               .instance.mobileTheme.textTheme.headlineMedium
                               ?.apply(
@@ -286,9 +280,7 @@ class _UserQRDetailsPageState extends LocalizedState<UserQRDetailsPage> {
                             color: theme.colorTheme.paper.secondary,
                           ),
                           child: Center(
-                            child: Text(
-                                registers
-                                    .first.individualList!.first.individualId!,
+                            child: Text(individual.individualId ?? '',
                                 style: textTheme.headingXS.copyWith(
                                     color: theme.colorTheme.primary.primary2)),
                           ),
