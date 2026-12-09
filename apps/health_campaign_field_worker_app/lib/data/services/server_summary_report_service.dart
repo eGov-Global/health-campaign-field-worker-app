@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:digit_data_model/models/entities/project_type.dart';
 
 import '../local_store/server_summary_report_storage.dart';
@@ -214,6 +216,25 @@ class ServerSummaryReportService {
       }
     }
     return aggregated;
+  }
+
+  /// Takes the stock consumed on the server in the active cycle off
+  /// [balances] (productVariantId -> balance), never going below zero.
+  ///
+  /// Only for balances worked out from stock rows alone. Those rows do not
+  /// include deliveries, so deliveries recorded before this install would
+  /// otherwise be missing. A UserAction STOCK_BALANCE value already includes
+  /// every delivery made on this device, so it must not go through this.
+  Future<Map<String, double>> deductServerConsumption(
+    Map<String, double> balances,
+  ) async {
+    final consumed = await stockConsumedMap();
+    if (consumed.isEmpty) return balances;
+
+    return {
+      for (final entry in balances.entries)
+        entry.key: max(entry.value - (consumed[entry.key] ?? 0.0), 0.0),
+    };
   }
 
   Future<List<String>> allDates() async {

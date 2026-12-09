@@ -227,6 +227,7 @@ class _StockBalanceCardState extends LocalizedState<StockBalanceCard> {
     // Project B would show Project A's data on cross-project product
     // variants.
     final projectId = context.projectId;
+    final summaryReportService = context.read<ServerSummaryReportService>();
     final receivedStocks = await stockRepo.search(
       StockSearchModel(
         receiverId: effectiveFacilityId,
@@ -263,9 +264,14 @@ class _StockBalanceCardState extends LocalizedState<StockBalanceCard> {
     final userActionBalances =
         await _loadUserActionBalances(userActionRepo, effectiveFacilityId);
 
+    // Stock rows don't include deliveries, so take off what the server
+    // recorded as consumed (e.g. deliveries made before a reinstall).
+    final balancesAfterServerConsumption =
+        await summaryReportService.deductServerConsumption(balances);
+
     // Merge: UserAction balances take precedence (they include delivery deductions)
     final mergedBalances = <String, double>{
-      ...balances,
+      ...balancesAfterServerConsumption,
       ...userActionBalances,
     };
 

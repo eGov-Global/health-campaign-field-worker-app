@@ -78,8 +78,22 @@ class _SummaryReportPageState extends LocalizedState<SummaryReportPage> {
           context.read<LocalRepository<FacilityModel, FacilitySearchModel>>();
       final summaryReportService = context.read<ServerSummaryReportService>();
 
-      int? serverReportTimestamp = await summaryReportService.timestamp();
+      final int? serverReportTimestamp = await summaryReportService.timestamp();
       List<String> serverReportAllDates = await summaryReportService.allDates();
+
+      // The server report already counts records created before it was
+      // fetched, so only records created after that are counted locally.
+      // Created time, not last-modified time, so a record edited after the
+      // fetch isn't counted twice.
+      bool isAfterServerReport(
+        ClientAuditDetails? clientAuditDetails,
+        AuditDetails? auditDetails,
+      ) {
+        if (serverReportTimestamp == null) return true;
+        final createdTime =
+            clientAuditDetails?.createdTime ?? auditDetails?.createdTime;
+        return createdTime != null && createdTime >= serverReportTimestamp;
+      }
 
       // Determine facility ID (same logic as stock_balance_card)
       final isDistributor = context.loggedInUserRoles
@@ -144,15 +158,10 @@ class _SummaryReportPageState extends LocalizedState<SummaryReportPage> {
       }
       final allStocks = allStocksMap.values.toList();
 
-      // Filter households by server report timestamp (if available)
-      List<HouseholdModel> filteredHouseholds = households;
-      if (serverReportTimestamp != null) {
-        filteredHouseholds = filteredHouseholds
-            .where((e) =>
-                e.auditDetails != null &&
-                e.auditDetails!.lastModifiedTime >= serverReportTimestamp)
-            .toList();
-      }
+      final filteredHouseholds = households
+          .where(
+              (e) => isAfterServerReport(e.clientAuditDetails, e.auditDetails))
+          .toList();
 
       // ── Group households by date (filter by logged-in user) ──
       final hhByDate = <String, int>{};
@@ -168,15 +177,10 @@ class _SummaryReportPageState extends LocalizedState<SummaryReportPage> {
         hhByDate[date] = (hhByDate[date] ?? 0) + 1;
       }
 
-      // Filter tasks by server report timestamp (if available)
-      List<TaskModel> filteredTasks = tasks;
-      if (serverReportTimestamp != null) {
-        filteredTasks = filteredTasks
-            .where((e) =>
-                e.auditDetails != null &&
-                e.auditDetails!.lastModifiedTime >= serverReportTimestamp)
-            .toList();
-      }
+      final filteredTasks = tasks
+          .where(
+              (e) => isAfterServerReport(e.clientAuditDetails, e.auditDetails))
+          .toList();
 
       // ── Group tasks by date for children treated ──
       // (filter by logged-in user AND status == 'ADMINISTRATION_SUCCESS' or 'VISITED')
@@ -206,15 +210,10 @@ class _SummaryReportPageState extends LocalizedState<SummaryReportPage> {
         }
       }
 
-      // Filter household members by server report timestamp (if available)
-      List<HouseholdMemberModel> filteredHouseholdMembers = householdMembers;
-      if (serverReportTimestamp != null) {
-        filteredHouseholdMembers = filteredHouseholdMembers
-            .where((e) =>
-                e.auditDetails != null &&
-                e.auditDetails!.lastModifiedTime >= serverReportTimestamp)
-            .toList();
-      }
+      final filteredHouseholdMembers = householdMembers
+          .where(
+              (e) => isAfterServerReport(e.clientAuditDetails, e.auditDetails))
+          .toList();
 
       // ── Group non-head household members by date ──
       final nonHeadMembersByDate = <String, int>{};

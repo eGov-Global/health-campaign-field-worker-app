@@ -397,6 +397,15 @@ class ProjectBloc extends Bloc<ProjectEvent, ProjectState> {
         .setBoundary(boundaries: findLeastLevelBoundaries(boundaries));
   }
 
+  /// Entity types counted in the server summary report.
+  static const _summaryReportEntityTypes = [
+    DataModelType.household,
+    DataModelType.individual,
+    DataModelType.householdMember,
+    DataModelType.projectBeneficiary,
+    DataModelType.task,
+  ];
+
   ProjectCycle? _getCurrentCycle(List<ProjectCycle> allCycles) {
     final now = DateTime.now().millisecondsSinceEpoch;
 
@@ -472,6 +481,25 @@ class ProjectBloc extends Bloc<ProjectEvent, ProjectState> {
     if (hasHouseholdDataForCycle) {
       return;
     }
+
+    // The local summary counts only records created after the stored
+    // report's timestamp. Records still waiting to upload are missing from
+    // the server report, so a new report now would leave them out of both
+    // counts. Keep the previous report until they have uploaded.
+    final pendingUploadCount = await isar.opLogs
+        .filter()
+        .createdByEqualTo(userObject.uuid)
+        .and()
+        .syncedUpEqualTo(false)
+        .and()
+        .nonRecoverableErrorEqualTo(false)
+        .and()
+        .anyOf(
+          _summaryReportEntityTypes,
+          (q, DataModelType type) => q.entityTypeEqualTo(type),
+        )
+        .count();
+    if (pendingUploadCount > 0) return;
 
     final reports = await SummaryReportRemoteRepository(
       DioClient().dio,

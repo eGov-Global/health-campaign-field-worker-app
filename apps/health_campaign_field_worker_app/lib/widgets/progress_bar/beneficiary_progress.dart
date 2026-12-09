@@ -108,11 +108,15 @@ class BeneficiaryProgressBarState extends State<BeneficiaryProgressBar> {
             date: DateFormat('yyyy-MM-dd').format(now),
           );
           if (serverReportTimestamp != null) {
-            filteredTasks = filteredTasks
-                .where((e) =>
-                    e.auditDetails != null &&
-                    e.auditDetails!.lastModifiedTime >= serverReportTimestamp)
-                .toList();
+            // Tasks created before the server report was fetched are already
+            // in serverReportChildrenTreated. Compare created time, not
+            // last-modified time, so a task edited later isn't counted twice.
+            filteredTasks = filteredTasks.where((e) {
+              final createdTime = e.clientAuditDetails?.createdTime ??
+                  e.auditDetails?.createdTime;
+              return createdTime != null &&
+                  createdTime >= serverReportTimestamp;
+            }).toList();
           }
           List<TaskModel> results = filteredTasks.where((task) {
             final additionalFields = task?.additionalFields?.fields;

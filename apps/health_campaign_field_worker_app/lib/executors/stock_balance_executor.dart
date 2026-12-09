@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:transit_post/data/repositories/local/user_action.dart';
 
+import '../data/services/server_summary_report_service.dart';
 import '../models/entities/roles_type.dart';
 import '../utils/stock_calculation_utils.dart';
 import '../utils/stock_rejection_reconciler.dart';
@@ -493,6 +494,7 @@ class StockBalanceExecutor extends ActionExecutor {
   }) async {
     final stockRepo =
         context.read<LocalRepository<StockModel, StockSearchModel>>();
+    final summaryReportService = context.read<ServerSummaryReportService>();
 
     // Scope the seed to the current project via `referenceId`. Stocks
     // carry the project id there (with `referenceIdType = 'Project'`);
@@ -521,13 +523,21 @@ class StockBalanceExecutor extends ActionExecutor {
       allStocksMap[s.clientReferenceId] = s;
     }
 
-    return StockCalculationUtils.getStockBalance(
+    final stockBalance = StockCalculationUtils.getStockBalance(
       stockList: allStocksMap.values.toList(),
       facilityId: facilityId,
       productId: productVariantId,
       loggedInUserUuid: _getLoggedInUserUuid(context),
       isDistributor: isDistributor,
     );
+
+    // Stock rows don't include deliveries. With no STOCK_BALANCE row yet,
+    // deliveries the server already recorded (e.g. before a reinstall) must
+    // come off here, or this starting balance and every later one stays
+    // too high.
+    final adjusted = await summaryReportService
+        .deductServerConsumption({productVariantId: stockBalance});
+    return adjusted[productVariantId] ?? stockBalance;
   }
 
   Future<void> _updateStockBalanceFromStock({

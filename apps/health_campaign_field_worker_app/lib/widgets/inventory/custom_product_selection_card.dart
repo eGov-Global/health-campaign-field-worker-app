@@ -166,6 +166,7 @@ class _ProductSelectionCardState extends LocalizedState<ProductSelectionCard> {
 
     final tenantId = FlowBuilderSingleton().selectedProject?.tenantId;
     final projectId = FlowBuilderSingleton().selectedProject?.id;
+    final summaryReportService = context.read<ServerSummaryReportService>();
     if (tenantId == null) {
       debugPrint('ProductSelectionCard: ERROR - TenantId not found');
       return;
@@ -240,8 +241,13 @@ class _ProductSelectionCardState extends LocalizedState<ProductSelectionCard> {
       final userActionBalances =
           await _loadUserActionBalancesFor(facilityId, productIds);
 
+      // Stock rows don't include deliveries, so take off what the server
+      // recorded as consumed (e.g. deliveries made before a reinstall).
+      final balancesAfterServerConsumption =
+          await summaryReportService.deductServerConsumption(computedBalances);
+
       _stockInHandMap = <String, double>{
-        ...computedBalances,
+        ...balancesAfterServerConsumption,
         ...userActionBalances,
       };
 
