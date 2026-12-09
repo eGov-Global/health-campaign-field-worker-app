@@ -111,6 +111,21 @@ jobs:
           CHECK_BANDWIDTH_API="${{ inputs.check_bandwidth_api }}"
           EOF
 
+      # lib/firebase_options.dart is gitignored; it comes from the
+      # FIREBASE_OPTIONS_DART_B64 repository secret (base64 of the file).
+      - name: Create Firebase Options
+        env:
+          FIREBASE_OPTIONS_DART_B64: ${{ secrets.FIREBASE_OPTIONS_DART_B64 }}
+        run: |
+          OUT=apps/health_campaign_field_worker_app/lib/firebase_options.dart
+          if [ -z "$FIREBASE_OPTIONS_DART_B64" ]; then
+            echo "::error::Secret FIREBASE_OPTIONS_DART_B64 is not set. Add the base64 of lib/firebase_options.dart as a repository secret."
+            exit 1
+          fi
+          printf '%s' "$FIREBASE_OPTIONS_DART_B64" | base64 --decode > "$OUT"
+          grep -q 'class DefaultFirebaseOptions' "$OUT" || { echo "::error::FIREBASE_OPTIONS_DART_B64 does not decode to a valid firebase_options.dart"; exit 1; }
+          echo "Wrote $OUT ($(wc -c < "$OUT") bytes)"
+
       - name: Display Configuration
         run: |
           echo "Building APK with the following configuration:"
