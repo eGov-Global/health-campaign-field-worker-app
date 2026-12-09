@@ -299,6 +299,10 @@ _$ShowAlertPopUpImpl _$$ShowAlertPopUpImplFromJson(Map<String, dynamic> json) =>
       conditions: (json['conditions'] as List<dynamic>?)
           ?.map((e) => AlertCondition.fromJson(e as Map<String, dynamic>))
           .toList(),
+      body: (json['body'] as List<dynamic>?)
+          ?.map((e) =>
+              SecondaryAlertBodyField.fromJson(e as Map<String, dynamic>))
+          .toList(),
     );
 
 Map<String, dynamic> _$$ShowAlertPopUpImplToJson(
@@ -309,6 +313,7 @@ Map<String, dynamic> _$$ShowAlertPopUpImplToJson(
       'primaryActionLabel': instance.primaryActionLabel,
       'secondaryActionLabel': instance.secondaryActionLabel,
       'conditions': instance.conditions,
+      'body': instance.body,
     };
 
 _$ShowSecondaryAlertPopUpImpl _$$ShowSecondaryAlertPopUpImplFromJson(

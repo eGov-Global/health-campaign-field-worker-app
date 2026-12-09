@@ -191,6 +191,9 @@ class ShowAlertPopUp with _$ShowAlertPopUp {
     required String primaryActionLabel,
     required String secondaryActionLabel,
     List<AlertCondition>? conditions, // optional
+    // Inputs shown in the popup (e.g., an optional comment). Their values are
+    // submitted with the page as formData.<page>.<fieldName>.
+    List<SecondaryAlertBodyField>? body,
   }) = _ShowAlertPopUp;
 
   factory ShowAlertPopUp.fromJson(Map<String, dynamic> json) =>

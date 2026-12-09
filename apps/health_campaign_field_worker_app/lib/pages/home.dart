@@ -7,6 +7,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:digit_crud_bloc/digit_crud_bloc.dart';
 import 'package:digit_data_model/data_model.dart';
 import 'package:digit_data_model/models/entities/attendance_log.dart';
+import 'package:digit_data_model/models/entities/attendee.dart';
 import 'package:digit_data_model/models/entities/enum_values.dart';
 import 'package:digit_dss/data/local_store/no_sql/schema/dashboard_config_schema.dart';
 import 'package:digit_dss/models/entities/dashboard_response_model.dart';
@@ -82,6 +83,7 @@ import '../widgets/attendance/attendance_qr_scanner_button.dart';
 import '../widgets/attendance/custom_row_widget.dart';
 import '../widgets/attendance/face_auth_event_dots_widget.dart';
 import '../widgets/attendance/group_list_view_widget.dart';
+import '../widgets/attendance/mark_attendance_form_section.dart';
 import '../widgets/attendance/signature_compare_dialog_widget.dart';
 import '../widgets/h_f_referral/evaluation_facility.dart';
 import '../widgets/h_f_referral/project_cycles.dart';
@@ -243,18 +245,15 @@ class _HomePageState extends LocalizedState<HomePage> {
 
   /// Parses the `sessionToggle` widget-data value into a bool.
   ///
-  /// The widgetData plumbing surfaces this as a String ("true"/"false")
-  /// via the template resolver — the sibling `showAttendanceQRButton` at
-  /// line ~533 already does the string comparison manually. A raw
-  /// `x as bool?` cast throws a TypeError on a String value, which
+  /// The widgetData plumbing can surface this as a String ("true"/"false")
+  /// via the template resolver, while the session toggle itself stores a
+  /// bool. A raw `x as bool?` cast throws a TypeError on a String value,
+  /// and a `== "true"` comparison misses the bool, which
   /// silently killed `todayAttendeesList` / `allAttendanceSelected` and
   /// made the Save-later button and marked-status computation misfire.
   /// Accepts bool, "true"/"false" String, and null (defaults to morning).
-  static bool _parseIsMorning(dynamic value) {
-    if (value is bool) return value;
-    if (value == null) return true;
-    return value.toString().toLowerCase() == 'true';
-  }
+  static bool _parseIsMorning(dynamic value) =>
+      AttendanceUtils.parseIsMorning(value);
 
   Future<void> _initializeServerSummaryReportService() async {
     try {
@@ -468,6 +467,24 @@ class _HomePageState extends LocalizedState<HomePage> {
         );
       },
     );
+    // Attendee list, Present/Absent marking, signatures and face-auth dots
+    // on the markAttendance FORM, from the field's templateBody.
+    CustomComponentRegistry().registerBuilder(
+      'markAttendanceList',
+      (context, stateAccessor) => MarkAttendanceFormSection(
+        schemaKey: stateAccessor.currentPageName,
+        fieldName: 'markAttendanceList',
+        gatesSubmit: true,
+      ),
+    );
+    // QR scan button in the markAttendance FORM footer (conditions.footer).
+    CustomComponentRegistry().registerBuilder(
+      'markAttendanceScanner',
+      (context, stateAccessor) => MarkAttendanceFormSection(
+        schemaKey: stateAccessor.currentPageName,
+        fieldName: 'markAttendanceScanner',
+      ),
+    );
     FunctionRegistries(context).registerAll();
     registerTaskFunctions();
 
@@ -650,42 +667,36 @@ class _HomePageState extends LocalizedState<HomePage> {
 
     FunctionRegistry.register('showAttendanceQRButton', (args, stateData) {
       final selectedDate = args.isNotEmpty ? args[0] : null;
-      final isMorning = args.length > 1 ? args[1] : null;
+      // The session toggle stores a bool (or null before it's built, which
+      // means morning); comparing it with "true" always picked the afternoon.
+      final isMorning = _parseIsMorning(args.length > 1 ? args[1] : null);
       final attendanceRegisterModel = args.length > 2 ? args[2] : null;
 
       if (attendanceRegisterModel == null) {
         return false; // hide if no attendance data
       }
 
-      if (selectedDate == null) {
+      final selectedDay = selectedDate is int
+          ? selectedDate
+          : int.tryParse(selectedDate?.toString() ?? '');
+      if (selectedDay == null) {
         return false; // hide buttons if no date selected
       }
 
       Map<String, dynamic>? attendanceTime = AttendanceUtils.attendanceTime(
-          selectedDate,
-          isMorning == "true" ? true : false,
-          attendanceRegisterModel);
+          selectedDay, isMorning, attendanceRegisterModel);
 
-      var entryTime = attendanceTime?['entryTime'];
-      var exitTime = attendanceTime?['exitTime'];
-
-      final attendanceLogs = attendanceRegisterModel.attendanceLog;
-
-      // Filter logs for the selected entry and exit times that are uploaded
-      final filterUploadedAttendanceLogs = attendanceLogs?.where((log) {
-        final logTime = log.time;
-        if (logTime == null) return false;
-        return (logTime == entryTime || logTime == exitTime) &&
-            log.uploadToServer == true;
-      }).toList();
-
-      final now = DateTime.now();
-      final selectedDateTime =
-          DateTime.fromMillisecondsSinceEpoch(selectedDate);
-      bool isSameDay = selectedDateTime.year == now.year &&
-          selectedDateTime.month == now.month &&
-          selectedDateTime.day == now.day;
-      return isSameDay && (filterUploadedAttendanceLogs?.isEmpty ?? true);
+      return AttendanceUtils.hasAttendeesToScan(
+        selectedDate: selectedDay,
+        attendees: (attendanceRegisterModel.attendees as List? ?? const [])
+            .whereType<AttendeeModel>()
+            .toList(),
+        logs: (attendanceRegisterModel.attendanceLog as List? ?? const [])
+            .whereType<AttendanceLogModel>()
+            .toList(),
+        entryTime: attendanceTime?['entryTime'] as int?,
+        exitTime: attendanceTime?['exitTime'] as int?,
+      );
     });
 
     FunctionRegistry.register('todayAttendeesList', (args, stateData) {
@@ -801,12 +812,13 @@ class _HomePageState extends LocalizedState<HomePage> {
 
     FunctionRegistry.register('allAttendanceSelected', (args, stateData) {
       // Returns TRUE when every attendee is accounted for on this
-      // session (either already saved as a log pair, or currently in the
-      // in-progress `attendanceCollection`), FALSE otherwise. The
-      // attendance config gates the Submit button with
-      // `{{fn:allAttendanceSelected(...)}}==false` so `disabled` is true
-      // whenever the fn returns false — Submit stays locked until every
-      // attendee is marked.
+      // session (already submitted, saved as a draft, or currently in the
+      // in-progress `attendanceCollection`) and at least one of them is
+      // still to be submitted; FALSE otherwise. The attendance config gates
+      // the Submit button with `{{fn:allAttendanceSelected(...)}}==false` so
+      // `disabled` is true whenever the fn returns false — Submit stays
+      // locked until every attendee is marked, and once the whole session
+      // is submitted. See AttendanceUtils.readyToSubmit.
       //
       // Missing args → return false so the button stays disabled instead
       // of enabling on an incomplete widgetData snapshot.
@@ -837,7 +849,13 @@ class _HomePageState extends LocalizedState<HomePage> {
           .toList();
       final attendeeIds =
           attendees.map((a) => a.individualId?.toString()).toSet();
-      final attendanceLogs = attendanceRegisterModel?.attendanceLog ?? [];
+      // Typed so the id sets below are Set<String?> at runtime too: built
+      // through dynamic calls they'd be Set<dynamic>, which readyToSubmit
+      // rejects with a TypeError.
+      final attendanceLogs =
+          ((attendanceRegisterModel?.attendanceLog ?? []) as List)
+              .whereType<AttendanceLogModel>()
+              .toList();
 
       // Attendees already saved as a draft for this session (logs at the
       // session's entry/exit time that haven't been uploaded yet).
@@ -847,7 +865,7 @@ class _HomePageState extends LocalizedState<HomePage> {
             return (logTime == entryTime || logTime == exitTime) &&
                 log.uploadToServer != true;
           })
-          .map((log) => log.individualId?.toString())
+          .map((log) => log.individualId)
           .toSet();
 
       // Attendees marked on screen but not saved yet. Only 'present' /
@@ -858,12 +876,24 @@ class _HomePageState extends LocalizedState<HomePage> {
           .map((e) => e.key.toString())
           .toSet();
 
+      // Attendees already submitted for this session (e.g. before someone
+      // new was enrolled). Their marking is final, so they count as done.
+      final submittedIds = AttendanceUtils.submittedIds(
+        attendanceLogs,
+        entryTime as int?,
+        exitTime as int?,
+      );
+
       // A draft can cover some attendees and the current marks the rest
       // (save-later, then reopen and mark the remaining ones), so Submit
-      // unlocks once every listed attendee is in either set.
-      return attendeeIds.isNotEmpty &&
-          attendeeIds
-              .every((id) => draftIds.contains(id) || markedIds.contains(id));
+      // unlocks once every listed attendee not yet submitted is in either
+      // set.
+      return AttendanceUtils.readyToSubmit(
+        listed: attendeeIds,
+        submitted: submittedIds,
+        drafted: draftIds,
+        marked: markedIds,
+      );
     });
 
     FunctionRegistry.register('updateAttendeeStatus', (args, stateData) {
@@ -1222,7 +1252,12 @@ class _HomePageState extends LocalizedState<HomePage> {
       final attendanceQRCollection =
           widgetData['attendanceQRCollection'] as Map?;
 
-      final comment = widgetData['COMMENT'] as String?;
+      // args[4] (optional) is the COMMENT field of the markAttendance FORM.
+      // The TEMPLATE version kept the comment in widgetData instead.
+      final formComment = args.length > 4 ? args[4] : null;
+      final comment = formComment is String && formComment.trim().isNotEmpty
+          ? formComment
+          : widgetData['COMMENT'] as String?;
       // See _parseIsMorning — sessionToggle arrives as String from the
       // widgetData plumbing; a straight bool cast throws on it.
       final isMorning = _parseIsMorning(widgetData['sessionToggle']);
@@ -1251,7 +1286,11 @@ class _HomePageState extends LocalizedState<HomePage> {
       }).toList();
 
       //
+      // Only drafts are carried into this save/submit. Uploaded logs are
+      // already submitted: carrying them re-created them on submit, and
+      // save-later turned them back into drafts.
       List notMarkedAttendanceLogs = todayAttendanceLogs.where((log) {
+        if (log.uploadToServer == true) return false;
         bool isMarked = log.individualId != null &&
             attendanceCollection?.containsKey(log.individualId.toString()) ==
                 true &&

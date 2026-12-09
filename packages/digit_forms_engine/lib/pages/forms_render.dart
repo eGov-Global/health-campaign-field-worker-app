@@ -204,6 +204,11 @@ class _FormsRenderPageState extends LocalizedState<FormsRenderPage> {
                       ),
                     ),
                 builder: (context, formGroup, child) {
+                  // Fields flagged conditions.footer go above the action
+                  // buttons instead of in the page's cards.
+                  final footerFields = _footerFields(schema);
+                  final bodySchema = _excludeFooterFields(schema);
+
                   return ScrollableContent(
                     enableFixedDigitButton: true,
                     header: const Column(
@@ -229,6 +234,15 @@ class _FormsRenderPageState extends LocalizedState<FormsRenderPage> {
                     footer: DigitCard(
                       margin: const EdgeInsets.only(top: spacer2),
                       children: [
+                        if (footerFields != null)
+                          JsonForms(
+                            propertySchema: footerFields,
+                            pageName: widget.pageName,
+                            currentSchemaKey: widget.currentSchemaKey,
+                            childrens: widget.customComponents,
+                            navigationParams: widget.navigationParams,
+                            defaultValues: const {},
+                          ),
                         ReactiveFormConsumer(
                           builder: (context, formGroup, child) => DigitButton(
                             label: (index) < schemaObject.pages.length - 1
@@ -567,6 +581,8 @@ class _FormsRenderPageState extends LocalizedState<FormsRenderPage> {
                                         /// TODO: fix hardcode not null condition
                                       );
                                       if (schema.showAlertPopUp != null) {
+                                        final alertBodyKey =
+                                            GlobalKey<_AlertBodyFieldsState>();
                                         showCustomPopup(
                                           context: context,
                                           builder: (BuildContext ctx) => Popup(
@@ -602,6 +618,10 @@ class _FormsRenderPageState extends LocalizedState<FormsRenderPage> {
                                                                         .description,
                                                           ) ??
                                                           ""),
+                                              additionalWidgets:
+                                                  _alertBodyWidgets(
+                                                      schema.showAlertPopUp!,
+                                                      alertBodyKey),
 
                                               /// FIXME: need to send null as empty string will take space
                                               actions: [
@@ -611,6 +631,10 @@ class _FormsRenderPageState extends LocalizedState<FormsRenderPage> {
                                                             .showAlertPopUp!
                                                             .primaryActionLabel),
                                                     onPressed: () {
+                                                      if (!_saveAlertBodyValues(
+                                                          alertBodyKey)) {
+                                                        return;
+                                                      }
                                                       _isSubmitting = false;
                                                       setState(() {});
                                                       context
@@ -744,6 +768,8 @@ class _FormsRenderPageState extends LocalizedState<FormsRenderPage> {
                                     /// TODO: fix hardcode not null condition
                                   );
                                   if (schema.showAlertPopUp != null) {
+                                    final alertBodyKey =
+                                        GlobalKey<_AlertBodyFieldsState>();
                                     showCustomPopup(
                                       context: context,
                                       builder: (BuildContext ctx) => Popup(
@@ -774,6 +800,9 @@ class _FormsRenderPageState extends LocalizedState<FormsRenderPage> {
                                                             .description,
                                                   ) ??
                                                   ""),
+                                          additionalWidgets: _alertBodyWidgets(
+                                              schema.showAlertPopUp!,
+                                              alertBodyKey),
 
                                           /// FIXME: need to send null as empty string will take space
                                           actions: [
@@ -782,6 +811,10 @@ class _FormsRenderPageState extends LocalizedState<FormsRenderPage> {
                                                     schema.showAlertPopUp!
                                                         .primaryActionLabel),
                                                 onPressed: () {
+                                                  if (!_saveAlertBodyValues(
+                                                      alertBodyKey)) {
+                                                    return;
+                                                  }
                                                   context.read<FormsBloc>().add(
                                                       FormsSubmitEvent(
                                                           isEdit: widget.isEdit,
@@ -931,7 +964,7 @@ class _FormsRenderPageState extends LocalizedState<FormsRenderPage> {
                       ],
                       if (schema.showLabelOutsideCard != true ||
                           _hasMainCardFields(
-                              _excludeSeparateCardFields(schema))) ...[
+                              _excludeSeparateCardFields(bodySchema))) ...[
                         DigitCard(
                           margin: const EdgeInsets.symmetric(
                             horizontal: spacer4,
@@ -1005,7 +1038,7 @@ class _FormsRenderPageState extends LocalizedState<FormsRenderPage> {
                             ),
                             JsonForms(
                               propertySchema: _excludeCardGroupFields(
-                                  _excludeSeparateCardFields(schema)),
+                                  _excludeSeparateCardFields(bodySchema)),
                               pageName: widget.pageName,
                               currentSchemaKey: widget.currentSchemaKey,
                               childrens: widget.customComponents,
@@ -1017,9 +1050,9 @@ class _FormsRenderPageState extends LocalizedState<FormsRenderPage> {
                           ],
                         ),
                       ],
-                      if (_cardGroupSchemas(schema) != null)
+                      if (_cardGroupSchemas(bodySchema) != null)
                         for (final groupSchema
-                            in _cardGroupSchemas(schema)!) ...[
+                            in _cardGroupSchemas(bodySchema)!) ...[
                           const SizedBox(height: spacer4),
                           DigitCard(
                             width: double.infinity,
@@ -1038,7 +1071,7 @@ class _FormsRenderPageState extends LocalizedState<FormsRenderPage> {
                             ],
                           ),
                         ],
-                      if (_separateCardFields(schema) != null) ...[
+                      if (_separateCardFields(bodySchema) != null) ...[
                         const SizedBox(
                           height: spacer4,
                         ),
@@ -1049,7 +1082,7 @@ class _FormsRenderPageState extends LocalizedState<FormsRenderPage> {
                           ),
                           children: [
                             JsonForms(
-                              propertySchema: _separateCardFields(schema)!,
+                              propertySchema: _separateCardFields(bodySchema)!,
                               pageName: widget.pageName,
                               currentSchemaKey: widget.currentSchemaKey,
                               childrens: widget.customComponents,
@@ -1740,6 +1773,58 @@ class _FormsRenderPageState extends LocalizedState<FormsRenderPage> {
     }).toList();
   }
 
+  /// Inputs from `showAlertPopUp.body` for the submit popup, or null when it
+  /// has none.
+  List<Widget>? _alertBodyWidgets(
+    ShowAlertPopUp popUp,
+    GlobalKey<_AlertBodyFieldsState> key,
+  ) {
+    final fields = popUp.body;
+    if (fields == null || fields.isEmpty) return null;
+    return [
+      _AlertBodyFields(key: key, fields: fields, localizations: localizations),
+    ];
+  }
+
+  /// Adds the submit popup's inputs to the current page as hidden fields, so
+  /// they're submitted as formData.<page>.<fieldName>. Returns false, and
+  /// shows the error, when a mandatory input is empty.
+  bool _saveAlertBodyValues(GlobalKey<_AlertBodyFieldsState> key) {
+    final body = key.currentState;
+    if (body == null) return true;
+    if (!body.validate()) return false;
+
+    final bloc = context.read<FormsBloc>();
+    final schemaObject = bloc.state.cachedSchemas[widget.currentSchemaKey];
+    final page = schemaObject?.pages[widget.pageName];
+    if (schemaObject == null || page == null) return true;
+
+    final properties =
+        Map<String, PropertySchema>.from(page.properties ?? const {});
+    for (final field in body.widget.fields) {
+      final text = (body.values[field.fieldName] ?? '').trim();
+      properties[field.fieldName] = PropertySchema(
+        type: PropertySchemaType.string,
+        value: text.isEmpty ? null : text,
+        hidden: true,
+        includeInForm: true,
+      );
+    }
+
+    bloc.add(
+      FormsUpdateEvent(
+        schemaKey: widget.currentSchemaKey,
+        schema: schemaObject.copyWith(
+          pages: {
+            ...schemaObject.pages,
+            widget.pageName: page.copyWith(properties: properties),
+          },
+        ),
+      ),
+    );
+    return true;
+  }
+
   void _showSecondaryAlertPopUp(
     BuildContext context,
     PropertySchema schema,
@@ -1853,6 +1938,28 @@ class _FormsRenderPageState extends LocalizedState<FormsRenderPage> {
     return schema.copyWith(
       properties: Map.fromEntries(
         props.entries.where((e) => e.value.conditions?['separateCard'] != true),
+      ),
+    );
+  }
+
+  /// Fields flagged with `conditions.footer` are rendered in the footer card,
+  /// above the action buttons (e.g. an extra action button from a custom
+  /// component). Returns null when no field is flagged.
+  PropertySchema? _footerFields(PropertySchema schema) {
+    final entries = schema.properties?.entries
+            .where((e) => e.value.conditions?['footer'] == true)
+            .toList() ??
+        [];
+    if (entries.isEmpty) return null;
+    return schema.copyWith(properties: Map.fromEntries(entries));
+  }
+
+  PropertySchema _excludeFooterFields(PropertySchema schema) {
+    final props = schema.properties;
+    if (props == null || _footerFields(schema) == null) return schema;
+    return schema.copyWith(
+      properties: Map.fromEntries(
+        props.entries.where((e) => e.value.conditions?['footer'] != true),
       ),
     );
   }
@@ -1976,6 +2083,65 @@ class _FormsRenderPageState extends LocalizedState<FormsRenderPage> {
                   ),
           items: items,
         ),
+      ],
+    );
+  }
+}
+
+/// Inputs from `showAlertPopUp.body` (e.g., a comment) shown in the submit
+/// popup. Rendered like the secondary popup's body fields.
+class _AlertBodyFields extends StatefulWidget {
+  final List<SecondaryAlertBodyField> fields;
+  final dynamic localizations;
+
+  const _AlertBodyFields({
+    super.key,
+    required this.fields,
+    required this.localizations,
+  });
+
+  @override
+  State<_AlertBodyFields> createState() => _AlertBodyFieldsState();
+}
+
+class _AlertBodyFieldsState extends State<_AlertBodyFields> {
+  /// Entered text, keyed by fieldName.
+  final Map<String, String> values = {};
+  bool _showErrors = false;
+
+  bool _isEmpty(SecondaryAlertBodyField field) =>
+      (values[field.fieldName] ?? '').trim().isEmpty;
+
+  /// Returns false, and shows an error, if a mandatory field is empty.
+  bool validate() {
+    final valid = widget.fields.every((f) => !f.mandatory || !_isEmpty(f));
+    setState(() => _showErrors = !valid);
+    return valid;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final field in widget.fields)
+          Padding(
+            padding: const EdgeInsets.only(top: spacer2),
+            child: LabeledField(
+              label: widget.localizations.translate(field.label),
+              isRequired: field.mandatory,
+              child: DigitTextAreaFormInput(
+                initialValue: values[field.fieldName] ?? '',
+                onChange: (value) {
+                  values[field.fieldName] = value;
+                  if (_showErrors) setState(() => _showErrors = false);
+                },
+                errorMessage: _showErrors && field.mandatory && _isEmpty(field)
+                    ? '${widget.localizations.translate(field.label)} is required'
+                    : null,
+              ),
+            ),
+          ),
       ],
     );
   }

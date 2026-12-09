@@ -163,10 +163,16 @@ class _ScreenBuilderState extends State<ScreenBuilder> {
       entities = registryState?.stateWrapper ?? [];
     }
 
+    // widgetData and stateWrapper let onAction reach state that custom
+    // components on this FORM keep in the registry, the same way template
+    // actions do: {{fn:x(widgetData, stateWrapper.0.SomeModel)}}.
     Map<String, dynamic> contextData = {
       'formData': formData,
       'navigation': mergedNavParams,
       if (entities.isNotEmpty) 'entities': entities,
+      'widgetData': registryState?.widgetData ?? const <String, dynamic>{},
+      if (registryState?.stateWrapper != null)
+        'stateWrapper': registryState!.stateWrapper,
     };
 
     if (onSubmit != null) {
@@ -263,6 +269,10 @@ class _ScreenBuilderState extends State<ScreenBuilder> {
               'formData': formData,
               'navigation': navParams,
               'entities': entities,
+              'widgetData':
+                  registryState?.widgetData ?? const <String, dynamic>{},
+              if (registryState?.stateWrapper != null)
+                'stateWrapper': registryState!.stateWrapper,
             },
           );
         };

@@ -1,4 +1,5 @@
 import 'package:digit_data_model/models/entities/attendance_log.dart';
+import 'package:digit_data_model/models/entities/attendance_register.dart';
 import 'package:digit_data_model/models/entities/attendee.dart';
 
 import 'date_util_attendance.dart';
@@ -33,6 +34,96 @@ class AttendanceUtils {
 
     return denrollmentDate == null ||
         denrollmentDate >= now.millisecondsSinceEpoch;
+  }
+
+  /// Whether the attendance QR scanner should show for [selectedDate] (epoch
+  /// ms): only on today's date, and only while someone in [attendees] who is
+  /// listed for that day has no submitted (uploaded) log at the session's
+  /// [entryTime] / [exitTime].
+  ///
+  /// Today's Present/Absent buttons only appear after a scan, so hiding the
+  /// scanner as soon as anyone was submitted would leave attendees added
+  /// after a submit with no way to be marked.
+  static bool hasAttendeesToScan({
+    required int selectedDate,
+    required List<AttendeeModel> attendees,
+    required List<AttendanceLogModel> logs,
+    required int? entryTime,
+    required int? exitTime,
+    DateTime? now,
+  }) {
+    final today = now ?? DateTime.now();
+    final day = DateTime.fromMillisecondsSinceEpoch(selectedDate);
+    final isToday = day.year == today.year &&
+        day.month == today.month &&
+        day.day == today.day;
+    if (!isToday) return false;
+
+    final submitted = submittedIds(logs, entryTime, exitTime);
+
+    final listed =
+        attendees.where((a) => isAttendeeEnrolled(a, selectedDate)).toList();
+    // No attendees to compare against: show unless the session has a submit.
+    if (listed.isEmpty) return submitted.isEmpty;
+
+    return listed.any((a) => !submitted.contains(a.individualId));
+  }
+
+  /// individualIds whose attendance for the session is submitted: they have
+  /// an uploaded log at the session's [entryTime] / [exitTime].
+  static Set<String?> submittedIds(
+    Iterable<AttendanceLogModel> logs,
+    int? entryTime,
+    int? exitTime,
+  ) =>
+      logs
+          .where((log) =>
+              log.time != null &&
+              (log.time == entryTime || log.time == exitTime) &&
+              log.uploadToServer == true)
+          .map((log) => log.individualId)
+          .toSet();
+
+  /// [submittedIds] for [register]'s session on [selectedDate] (epoch ms) and
+  /// [sessionToggle] (see [parseIsMorning]). Empty when the date is missing.
+  static Set<String?> sessionSubmittedIds(
+    AttendanceRegisterModel register,
+    dynamic selectedDate,
+    dynamic sessionToggle,
+  ) {
+    final day = _toEpoch(selectedDate);
+    if (day == null) return {};
+    final times = attendanceTime(day, parseIsMorning(sessionToggle), register);
+    return submittedIds(
+      register.attendanceLog ?? const [],
+      times?['entryTime'] as int?,
+      times?['exitTime'] as int?,
+    );
+  }
+
+  /// Whether a session can be submitted: some listed attendee is still to be
+  /// submitted, and each of them is either saved as a draft or marked on
+  /// screen. Attendees already submitted for the session count as done, so a
+  /// session submitted before someone new was enrolled can be submitted
+  /// again for the newcomer; a fully submitted session can't.
+  static bool readyToSubmit({
+    required Set<String?> listed,
+    required Set<String?> submitted,
+    required Set<String?> drafted,
+    required Set<String?> marked,
+  }) {
+    final pending = listed.difference(submitted);
+    return pending.isNotEmpty &&
+        pending.every((id) => drafted.contains(id) || marked.contains(id));
+  }
+
+  /// Parses the `sessionToggle` widgetData value: the toggle stores a bool,
+  /// the template resolver can surface it as "true" / "false", and it is
+  /// null before the toggle is built (morning).
+  static bool parseIsMorning(dynamic value) {
+    if (value is bool) return value;
+    if (value == null) return true;
+    return value.toString().toLowerCase() == 'true';
   }
 
   static int? _toEpoch(dynamic value) =>

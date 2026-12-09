@@ -1,3 +1,4 @@
+import 'package:digit_data_model/models/entities/attendance_register.dart';
 import 'package:digit_data_model/models/entities/attendee.dart';
 import 'package:digit_data_model/models/entities/scanned_individual_data.dart';
 import 'package:digit_flow_builder/action_handler/action_config.dart';
@@ -34,10 +35,20 @@ class AttendanceQrScannerButton extends ResolvedFlowWidget {
     final enableDynamicQRScanning =
         resolved.resolveField(json['enableDynamicQRScanning']) ?? true;
 
-    // Scanning is only offered for today, so match today's attendee list.
+    // Scanning is only offered for today, so match today's attendee list,
+    // minus attendees already submitted for the selected session: their
+    // marking is final, and scanning them again would re-create their logs.
+    final submittedIds = _submittedIds(
+      stateData?.rawState ?? const [],
+      resolved.widgetData,
+    );
     final attendees = (stateData?.modelMap['attendees'] as List<dynamic>? ?? [])
         .where((item) => AttendanceUtils.isAttendeeEnrolled(item))
-        .toList();
+        .where((item) {
+      final entity = item is Map ? item['entity'] : null;
+      return entity is! AttendeeModel ||
+          !submittedIds.contains(entity.individualId);
+    }).toList();
 
     final registerId = json['registerId'];
     final props = Map<String, dynamic>.from(json['properties'] ?? {});
@@ -228,6 +239,23 @@ class AttendanceQrScannerButton extends ResolvedFlowWidget {
       );
       FlowCrudStateRegistry().update(compositeKey, newState);
     }
+  }
+
+  /// individualIds already submitted for the session picked on the screen
+  /// (widgetData `selectedDate` / `sessionToggle`), from the register in the
+  /// page's state wrapper.
+  Set<String?> _submittedIds(
+    List<dynamic> rawState,
+    Map<String, dynamic> widgetData,
+  ) {
+    final first = rawState.isNotEmpty ? rawState.first : null;
+    final register = first is Map ? first['AttendanceRegisterModel'] : null;
+    if (register is! AttendanceRegisterModel) return const {};
+    return AttendanceUtils.sessionSubmittedIds(
+      register,
+      widgetData['selectedDate'],
+      widgetData['sessionToggle'],
+    );
   }
 
   Map<String, Color> colorMap = {'green': Colors.green};

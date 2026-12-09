@@ -1209,6 +1209,51 @@ All input formats from Section 5.1 and 5.2 can be used as form properties.
 
 **Use Case:** Conditional confirmation messages
 
+**Inputs in the popup (`body`):** a text area per entry, shown under the
+description. Each value is submitted with the page as
+`formData.<page>.<fieldName>` (empty input is `null`). A `mandatory` input
+blocks the primary action until it's filled. Same shape as
+`showSecondaryAlertPopUp.body`.
+
+```json
+{
+  "showAlertPopUp": {
+    "title": "CONFIRMATION_LABEL",
+    "description": "CONFIRMATION_DESCRIPTION",
+    "primaryActionLabel": "PROCEED_BUTTON",
+    "secondaryActionLabel": "CORE_COMMON_GO_BACK",
+    "body": [
+      {
+        "type": "string",
+        "format": "textArea",
+        "fieldName": "COMMENT",
+        "label": "COMMENT_KEY",
+        "mandatory": false
+      }
+    ]
+  }
+}
+```
+
+### 7.7 Footer Fields
+
+**Purpose:** Render a field in the footer card, above the page's action
+buttons, instead of in the page's cards. Meant for custom components that act
+as an extra action (e.g. a scan button).
+
+```json
+{
+  "type": "dynamic",
+  "format": "custom",
+  "fieldName": "markAttendanceScanner",
+  "label": "SCAN_QR_CODE",
+  "conditions": {"footer": true}
+}
+```
+
+Footer fields are rendered with the page's custom components, like any other
+field. Not supported on multi-entity (tab) pages.
+
 ---
 
 ## 8. Template Configuration

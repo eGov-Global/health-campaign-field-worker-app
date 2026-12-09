@@ -2852,7 +2852,11 @@ mixin _$ShowAlertPopUp {
   String? get description => throw _privateConstructorUsedError; // optional
   String get primaryActionLabel => throw _privateConstructorUsedError;
   String get secondaryActionLabel => throw _privateConstructorUsedError;
-  List<AlertCondition>? get conditions => throw _privateConstructorUsedError;
+  List<AlertCondition>? get conditions =>
+      throw _privateConstructorUsedError; // optional
+// Inputs shown in the popup (e.g., an optional comment). Their values are
+// submitted with the page as formData.<page>.<fieldName>.
+  List<SecondaryAlertBodyField>? get body => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -2871,7 +2875,8 @@ abstract class $ShowAlertPopUpCopyWith<$Res> {
       String? description,
       String primaryActionLabel,
       String secondaryActionLabel,
-      List<AlertCondition>? conditions});
+      List<AlertCondition>? conditions,
+      List<SecondaryAlertBodyField>? body});
 }
 
 /// @nodoc
@@ -2892,6 +2897,7 @@ class _$ShowAlertPopUpCopyWithImpl<$Res, $Val extends ShowAlertPopUp>
     Object? primaryActionLabel = null,
     Object? secondaryActionLabel = null,
     Object? conditions = freezed,
+    Object? body = freezed,
   }) {
     return _then(_value.copyWith(
       title: null == title
@@ -2914,6 +2920,10 @@ class _$ShowAlertPopUpCopyWithImpl<$Res, $Val extends ShowAlertPopUp>
           ? _value.conditions
           : conditions // ignore: cast_nullable_to_non_nullable
               as List<AlertCondition>?,
+      body: freezed == body
+          ? _value.body
+          : body // ignore: cast_nullable_to_non_nullable
+              as List<SecondaryAlertBodyField>?,
     ) as $Val);
   }
 }
@@ -2931,7 +2941,8 @@ abstract class _$$ShowAlertPopUpImplCopyWith<$Res>
       String? description,
       String primaryActionLabel,
       String secondaryActionLabel,
-      List<AlertCondition>? conditions});
+      List<AlertCondition>? conditions,
+      List<SecondaryAlertBodyField>? body});
 }
 
 /// @nodoc
@@ -2950,6 +2961,7 @@ class __$$ShowAlertPopUpImplCopyWithImpl<$Res>
     Object? primaryActionLabel = null,
     Object? secondaryActionLabel = null,
     Object? conditions = freezed,
+    Object? body = freezed,
   }) {
     return _then(_$ShowAlertPopUpImpl(
       title: null == title
@@ -2972,6 +2984,10 @@ class __$$ShowAlertPopUpImplCopyWithImpl<$Res>
           ? _value._conditions
           : conditions // ignore: cast_nullable_to_non_nullable
               as List<AlertCondition>?,
+      body: freezed == body
+          ? _value._body
+          : body // ignore: cast_nullable_to_non_nullable
+              as List<SecondaryAlertBodyField>?,
     ));
   }
 }
@@ -2984,8 +3000,10 @@ class _$ShowAlertPopUpImpl implements _ShowAlertPopUp {
       this.description,
       required this.primaryActionLabel,
       required this.secondaryActionLabel,
-      final List<AlertCondition>? conditions})
-      : _conditions = conditions;
+      final List<AlertCondition>? conditions,
+      final List<SecondaryAlertBodyField>? body})
+      : _conditions = conditions,
+        _body = body;
 
   factory _$ShowAlertPopUpImpl.fromJson(Map<String, dynamic> json) =>
       _$$ShowAlertPopUpImplFromJson(json);
@@ -3009,9 +3027,25 @@ class _$ShowAlertPopUpImpl implements _ShowAlertPopUp {
     return EqualUnmodifiableListView(value);
   }
 
+// optional
+// Inputs shown in the popup (e.g., an optional comment). Their values are
+// submitted with the page as formData.<page>.<fieldName>.
+  final List<SecondaryAlertBodyField>? _body;
+// optional
+// Inputs shown in the popup (e.g., an optional comment). Their values are
+// submitted with the page as formData.<page>.<fieldName>.
+  @override
+  List<SecondaryAlertBodyField>? get body {
+    final value = _body;
+    if (value == null) return null;
+    if (_body is EqualUnmodifiableListView) return _body;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(value);
+  }
+
   @override
   String toString() {
-    return 'ShowAlertPopUp(title: $title, description: $description, primaryActionLabel: $primaryActionLabel, secondaryActionLabel: $secondaryActionLabel, conditions: $conditions)';
+    return 'ShowAlertPopUp(title: $title, description: $description, primaryActionLabel: $primaryActionLabel, secondaryActionLabel: $secondaryActionLabel, conditions: $conditions, body: $body)';
   }
 
   @override
@@ -3027,7 +3061,8 @@ class _$ShowAlertPopUpImpl implements _ShowAlertPopUp {
             (identical(other.secondaryActionLabel, secondaryActionLabel) ||
                 other.secondaryActionLabel == secondaryActionLabel) &&
             const DeepCollectionEquality()
-                .equals(other._conditions, _conditions));
+                .equals(other._conditions, _conditions) &&
+            const DeepCollectionEquality().equals(other._body, _body));
   }
 
   @JsonKey(ignore: true)
@@ -3038,7 +3073,8 @@ class _$ShowAlertPopUpImpl implements _ShowAlertPopUp {
       description,
       primaryActionLabel,
       secondaryActionLabel,
-      const DeepCollectionEquality().hash(_conditions));
+      const DeepCollectionEquality().hash(_conditions),
+      const DeepCollectionEquality().hash(_body));
 
   @JsonKey(ignore: true)
   @override
@@ -3061,7 +3097,8 @@ abstract class _ShowAlertPopUp implements ShowAlertPopUp {
       final String? description,
       required final String primaryActionLabel,
       required final String secondaryActionLabel,
-      final List<AlertCondition>? conditions}) = _$ShowAlertPopUpImpl;
+      final List<AlertCondition>? conditions,
+      final List<SecondaryAlertBodyField>? body}) = _$ShowAlertPopUpImpl;
 
   factory _ShowAlertPopUp.fromJson(Map<String, dynamic> json) =
       _$ShowAlertPopUpImpl.fromJson;
@@ -3076,6 +3113,10 @@ abstract class _ShowAlertPopUp implements ShowAlertPopUp {
   String get secondaryActionLabel;
   @override
   List<AlertCondition>? get conditions;
+  @override // optional
+// Inputs shown in the popup (e.g., an optional comment). Their values are
+// submitted with the page as formData.<page>.<fieldName>.
+  List<SecondaryAlertBodyField>? get body;
   @override
   @JsonKey(ignore: true)
   _$$ShowAlertPopUpImplCopyWith<_$ShowAlertPopUpImpl> get copyWith =>
