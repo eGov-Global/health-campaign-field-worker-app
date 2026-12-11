@@ -41,7 +41,6 @@ import '../blocs/stock_downsync/stock_downsync.dart';
 import '../data/local_store/no_sql/schema/service_registry.dart';
 import '../data/local_store/secure_store/secure_store.dart';
 import '../blocs/push_notification/push_notification.dart';
-import '../data/local_store/app_shared_preferences.dart';
 import 'package:digit_face_verification/digit_face_verification.dart';
 import '../blocs/face_auth/face_gate_bloc.dart';
 import '../blocs/face_auth/reverification_bloc.dart';
@@ -65,6 +64,7 @@ import '../router/authenticated_route_observer.dart';
 import '../utils/environment_config.dart';
 import '../utils/feature_flags.dart';
 import '../utils/i18_key_constants.dart' as i18;
+import '../utils/logout.dart';
 import '../utils/runtime_hierarchy.dart';
 import '../utils/utils.dart';
 import '../widgets/download_progress/download_spinner_content.dart';
@@ -1448,40 +1448,7 @@ class _AuthenticatedPageWrapperState extends State<AuthenticatedPageWrapper>
                       // showCustomPopup) before clearing localization.
                       await Future.delayed(const Duration(milliseconds: 300));
                       if (!context.mounted) return;
-                      final isar = context.read<Isar>();
-                      final serviceRegistry =
-                          await isar.serviceRegistrys.where().findAll();
-                      final apiEndPoint = Constants.getNotificationEndPoint(
-                        serviceRegistry: serviceRegistry,
-                        service: 'NOTIFICATION',
-                        action: ApiOperation.unRegister.toValue(),
-                        entityName: 'NotificationToken',
-                      );
-
-                      if (context.mounted) {
-                        context.read<PushNotificationBloc>().add(
-                              PushNotificationEvent.logout(
-                                apiEndPoint: apiEndPoint,
-                              ),
-                            );
-                        context
-                            .read<BoundaryBloc>()
-                            .add(const BoundaryResetEvent());
-                        context.read<LocalizationBloc>().add(
-                              LocalizationEvent.onLoadLocalization(
-                                module: Constants.homeLocalizationModules
-                                    .join(','),
-                                tenantId: envConfig.variables.tenantId,
-                                locale: AppSharedPreferences()
-                                        .getSelectedLocale ??
-                                    '',
-                                path: Constants.localizationApiPath,
-                              ),
-                            );
-                        context
-                            .read<AuthBloc>()
-                            .add(const AuthLogoutEvent());
-                      }
+                      await performLogout(context);
                     }
                   } else {
                     Toast.showToast(

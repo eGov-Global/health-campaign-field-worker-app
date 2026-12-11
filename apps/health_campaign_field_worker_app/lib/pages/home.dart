@@ -11,7 +11,7 @@ import 'package:digit_data_model/models/entities/enum_values.dart';
 import 'package:digit_dss/data/local_store/no_sql/schema/dashboard_config_schema.dart';
 import 'package:digit_dss/models/entities/dashboard_response_model.dart';
 import 'package:digit_dss/router/dashboard_router.gm.dart';
-import 'package:digit_dss/utils/utils.dart';
+import 'package:digit_dss/utils/utils.dart' hide getIsConnected;
 import 'package:digit_flow_builder/action_handler/action_executor_registry.dart';
 import 'package:digit_flow_builder/data/digit_crud_service.dart';
 import 'package:digit_flow_builder/flow_builder.dart';
@@ -75,6 +75,7 @@ import '../utils/flow_navigation_utils.dart';
 import '../utils/function_registries.dart';
 import '../utils/i18_key_constants.dart' as i18;
 import '../utils/least_level_boundary_singleton.dart';
+import '../utils/logout.dart';
 import '../utils/runtime_hierarchy.dart';
 import '../utils/stock_downsync_utils.dart';
 import '../utils/utils.dart';
@@ -2140,9 +2141,7 @@ class _HomePageState extends LocalizedState<HomePage> {
                             message: localizations.translate(
                               i18.syncDialog.syncFailedTitle,
                             ),
-                            errorMessage: message.isNotEmpty
-                                ? localizations.translate(message)
-                                : null,
+                            errorKey: message,
                           );
                         }
                       },
@@ -2154,9 +2153,7 @@ class _HomePageState extends LocalizedState<HomePage> {
                             message: localizations.translate(
                               i18.syncDialog.downSyncFailedTitle,
                             ),
-                            errorMessage: message.isNotEmpty
-                                ? localizations.translate(message)
-                                : null,
+                            errorKey: message,
                           );
                         }
                       },
@@ -2168,9 +2165,7 @@ class _HomePageState extends LocalizedState<HomePage> {
                             message: localizations.translate(
                               i18.syncDialog.upSyncFailedTitle,
                             ),
-                            errorMessage: message.isNotEmpty
-                                ? localizations.translate(message)
-                                : null,
+                            errorKey: message,
                           );
                         }
                       },
@@ -2208,27 +2203,44 @@ class _HomePageState extends LocalizedState<HomePage> {
     );
   }
 
+  /// [errorKey] is the SyncBloc error (a SYNC_DIALOG_* key, possibly
+  /// followed by the failed API path), or empty when there is none.
   void _showSyncFailedDialog(
     BuildContext context, {
     required String message,
-    String? errorMessage,
+    String errorKey = '',
   }) {
     Navigator.of(context, rootNavigator: true).pop();
+
+    final errorMessage =
+        errorKey.isNotEmpty ? localizations.translate(errorKey) : null;
+    // The token refresh has already failed by the time the server's 401
+    // reaches SyncBloc, so retrying can't help; the user has to log in.
+    final isSessionExpired =
+        errorKey.startsWith(i18.syncDialog.sessionExpired);
 
     DigitSyncDialog.show(
       context,
       type: DialogType.failed,
       label: errorMessage != null ? '$message\n$errorMessage' : message,
-      primaryAction: DigitDialogActions(
-        label: localizations.translate(
-          i18.syncDialog.retryButtonLabel,
-        ),
-        action: (ctx) {
-          Navigator.pop(ctx);
-          // Sync Failed Manual Sync is Enabled
-          attemptSyncUp(context);
-        },
-      ),
+      primaryAction: isSessionExpired
+          ? DigitDialogActions(
+              label: localizations.translate(i18.login.actionLabel),
+              action: (ctx) {
+                Navigator.pop(ctx);
+                _logInAgain(context);
+              },
+            )
+          : DigitDialogActions(
+              label: localizations.translate(
+                i18.syncDialog.retryButtonLabel,
+              ),
+              action: (ctx) {
+                Navigator.pop(ctx);
+                // Sync Failed Manual Sync is Enabled
+                attemptSyncUp(context);
+              },
+            ),
       secondaryAction: DigitDialogActions(
         label: localizations.translate(
           i18.syncDialog.closeButtonLabel,
@@ -2236,6 +2248,26 @@ class _HomePageState extends LocalizedState<HomePage> {
         action: (ctx) => Navigator.pop(ctx),
       ),
     );
+  }
+
+  /// Logs out so the user can log in again, the same way the drawer's
+  /// Logout button does. Like the drawer, it needs a connection.
+  Future<void> _logInAgain(BuildContext context) async {
+    if (!await getIsConnected()) {
+      if (context.mounted) {
+        Toast.showToast(
+          context,
+          message: localizations.translate(i18.login.noInternetError),
+          type: ToastType.error,
+        );
+      }
+      return;
+    }
+
+    // Let the dialog finish closing before localization is reloaded, as
+    // the drawer does, so it can't re-render without its strings.
+    await Future.delayed(const Duration(milliseconds: 300));
+    if (context.mounted) await performLogout(context);
   }
 
   _HomeItemDataModel? _getItems(BuildContext context) {
