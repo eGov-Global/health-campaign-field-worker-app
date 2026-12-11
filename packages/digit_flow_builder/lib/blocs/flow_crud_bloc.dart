@@ -1,4 +1,6 @@
+import 'package:digit_analytics/digit_analytics.dart';
 import 'package:digit_crud_bloc/bloc/crud_bloc.dart';
+import 'package:digit_data_model/data_model.dart';
 import 'package:digit_flow_builder/blocs/search_state_manager.dart';
 import 'package:digit_flow_builder/blocs/state_wrapper_builder.dart';
 import 'package:digit_flow_builder/debug/flow_debugger.dart';
@@ -131,6 +133,11 @@ class FlowCrudBloc extends CrudBloc {
       FlowCrudStateRegistry().updateByCompositeKey(compositeKey, flowState);
     } else if (crudState is CrudStatePersisted) {
       final entities = crudState.entities;
+      // CrudStatePersisted is emitted for create, update and delete; only a
+      // create counts as completing a flow.
+      if (transition.event is CrudEventCreate) {
+        _logCompletionEvents(entities);
+      }
       // final persistedWrapperConfig = flowConfig['wrapperConfig'] as Map<String, dynamic>?;
       // Preserve the existing stateWrapper if the screen already has one
       // (typically a search page with its loaded results). Otherwise this
@@ -368,6 +375,63 @@ class FlowCrudBloc extends CrudBloc {
               ?.length ??
           0,
     );
+  }
+
+  void _logCompletionEvents(List<EntityModel> entities) {
+    final typeNames = entities.map((e) => e.runtimeType.toString());
+    for (final event in completionAnalyticsEvents(typeNames).entries) {
+      AnalyticsService.instance.logEvent(event.key, event.value);
+    }
+  }
+
+  /// Entity types created together by a single registration action
+  /// (household, individual, member), grouped into one
+  /// `registration_complete` event.
+  static const registrationEntityTypeNames = <String>{
+    'HouseholdModel',
+    'IndividualModel',
+    'HouseholdMemberModel',
+  };
+
+  /// Completion analytics events (name → params) for the entity types in a
+  /// persisted create. Registration entities are grouped into one
+  /// `registration_complete` event whose `entity_types` lists them in
+  /// alphabetical order. Every other type gets its own `<model>_complete`
+  /// event (see [completionEventName]), so flows added to the config later
+  /// (stock, PGR, attendance, referrals, ...) are tracked without touching
+  /// this bloc again.
+  @visibleForTesting
+  static Map<String, Map<String, dynamic>> completionAnalyticsEvents(
+    Iterable<String> entityTypeNames,
+  ) {
+    final types = entityTypeNames.toSet();
+    final registrationTypes =
+        types.where(registrationEntityTypeNames.contains).toList()..sort();
+
+    return {
+      if (registrationTypes.isNotEmpty)
+        'registration_complete': {'entity_types': registrationTypes},
+      for (final type
+          in types.where((t) => !registrationEntityTypeNames.contains(t)))
+        completionEventName(type): <String, dynamic>{},
+    };
+  }
+
+  /// Derives a `snake_case_complete` analytics event name from an entity
+  /// model's type name, e.g. `StockReconciliationModel` ->
+  /// `stock_reconciliation_complete`.
+  @visibleForTesting
+  static String completionEventName(String entityTypeName) {
+    final name = entityTypeName.endsWith('Model')
+        ? entityTypeName.substring(0, entityTypeName.length - 'Model'.length)
+        : entityTypeName;
+    final snakeCase = name
+        .replaceAllMapped(
+          RegExp(r'(?<=[a-z0-9])(?=[A-Z])'),
+          (match) => '_',
+        )
+        .toLowerCase();
+    return '${snakeCase}_complete';
   }
 
   @override

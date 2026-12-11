@@ -43,6 +43,7 @@ import 'package:transit_post/utils/utils.dart';
 
 import '../blocs/app_initialization/app_initialization.dart';
 import '../blocs/auth/auth.dart';
+import 'analytics_db_viewer.dart';
 import '../blocs/localization/localization.dart';
 import '../blocs/stock_downsync/stock_downsync.dart';
 import '../data/local_store/app_shared_preferences.dart';
@@ -3164,6 +3165,19 @@ class _HomePageState extends LocalizedState<HomePage> {
           },
         ),
       ),
+      i18.home.analyticsDb: homeShowcaseData.analyticsDb.buildWith(
+        child: HomeItemCard(
+          icon: Icons.query_stats,
+          label: i18.home.analyticsDb,
+          onPressed: () async {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => const AnalyticsDbViewer(),
+              ),
+            );
+          },
+        ),
+      ),
       i18.home.dataShare: homeShowcaseData.dataShare.buildWith(
         child: HomeItemCard(
           icon: Icons.send,
@@ -3289,6 +3303,7 @@ class _HomePageState extends LocalizedState<HomePage> {
       i18.home.dataShare,
       i18.home.stockSyncDataLabel,
       i18.home.db,
+      i18.home.analyticsDb,
     ];
 
     final List<String> filteredLabels = homeItemsLabel
@@ -3297,13 +3312,17 @@ class _HomePageState extends LocalizedState<HomePage> {
                 .map((e) => e.displayName)
                 .toList()
                 .contains(element) ||
-            element == i18.home.db)
+            element == i18.home.db ||
+            element == i18.home.analyticsDb)
         .where(
             (element) => !(isPolio && element == i18.home.stockSyncDataLabel))
         .toList();
 
     final showcaseKeys = filteredLabels
-        .where((f) => f != i18.home.db && homeItemsShowcaseMap.containsKey(f))
+        .where((f) =>
+            f != i18.home.db &&
+            f != i18.home.analyticsDb &&
+            homeItemsShowcaseMap.containsKey(f))
         .map((label) => homeItemsShowcaseMap[label]!)
         .toList();
 
@@ -3321,6 +3340,7 @@ class _HomePageState extends LocalizedState<HomePage> {
 
     if (envConfig.variables.envType == EnvType.prod && kReleaseMode) {
       filteredLabels.remove(i18.home.db);
+      filteredLabels.remove(i18.home.analyticsDb);
     }
 
     if (!isRegistrar) {

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:digit_analytics/digit_analytics.dart';
 import 'package:digit_data_model/data_model.dart';
 import 'package:digit_data_model/models/entities/user_action.dart';
 import 'package:digit_ui_components/utils/app_logger.dart';
@@ -135,6 +136,14 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           individualId: await localSecureStore.userIndividualId,
         ),
       );
+      // Logged here rather than on every AuthAuthenticatedState, which is
+      // also emitted by auto-login on each app start. `userId` stays in the
+      // local queue only and is never sent to the analytics backend.
+      unawaited(AnalyticsService.instance.logEvent(
+        'login',
+        const {'method': 'password'},
+        userId: result.userRequestModel.uuid,
+      ));
     } on DioException catch (error) {
       emit(const AuthErrorState());
       emit(const AuthUnauthenticatedState());
@@ -153,6 +162,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   //_onLogout event logs out the user and deletes the saved user details from local storage
   FutureOr<void> _onLogout(AuthLogoutEvent event, AuthEmitter emit) async {
     emit(const AuthLoggingOutState());
+    unawaited(AnalyticsService.instance.logEvent('logout', const {}));
     final accessToken = await localSecureStore.accessToken;
     if (accessToken != null) {
       try {
@@ -247,6 +257,11 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           individualId: await localSecureStore.userIndividualId,
         ),
       );
+      unawaited(AnalyticsService.instance.logEvent(
+        'login',
+        const {'method': 'device_switch'},
+        userId: result.userRequestModel.uuid,
+      ));
     } on DioException catch (error) {
       emit(const AuthErrorState());
       AppLogger.instance.error(

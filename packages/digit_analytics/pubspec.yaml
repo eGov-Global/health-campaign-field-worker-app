@@ -1,0 +1,22 @@
+name: digit_analytics
+description: "Vendor-agnostic offline queue for analytics events, so events survive extended offline periods before being flushed to an analytics backend."
+version: 0.0.1
+homepage: https://github.com/egovernments/health-campaign-field-worker-app/tree/master/packages/digit_analytics
+repository: https://github.com/egovernments/health-campaign-field-worker-app
+
+environment:
+  sdk: '>=3.4.3 <4.0.0'
+  flutter: ">=1.17.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  isar: ^3.1.0+1
+  isar_flutter_libs: ^3.1.0+1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+  build_runner: ^2.4.11
+  isar_generator: ^3.1.0+1

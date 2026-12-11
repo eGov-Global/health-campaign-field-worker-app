@@ -74,7 +74,11 @@ android {
         }
     }
 
-    if (!project.hasProperty('USE_GOOGLE_SERVICES')) {
+    // Process google-services.json when it is present (it is gitignored, so
+    // CI builds without it skip the task). The native Firebase Analytics SDK
+    // reads the google_app_id resource this task generates.
+    if (!project.hasProperty('USE_GOOGLE_SERVICES') &&
+            !file('google-services.json').exists()) {
         tasks.whenTaskAdded { task ->
             if (task.name.contains("GoogleServices")) {
                 task.enabled = false

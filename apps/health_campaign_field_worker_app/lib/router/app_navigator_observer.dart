@@ -1,3 +1,5 @@
+import 'package:digit_analytics/digit_analytics.dart';
+import 'package:digit_flow_builder/router/flow_builder_routes.gm.dart';
 import 'package:digit_ui_components/utils/app_logger.dart';
 import 'package:flutter/cupertino.dart';
 
@@ -18,6 +20,7 @@ class AppRouterObserver extends NavigatorObserver {
       '${previousRoute?.settings.name} -> ${route.settings.name}',
       title: '$_base.didPush',
     );
+    _logScreenView(route);
   }
 
   @override
@@ -34,6 +37,35 @@ class AppRouterObserver extends NavigatorObserver {
       '${oldRoute?.settings.name} -X- ${newRoute?.settings.name}',
       title: '$_base.didReplace',
     );
+    if (newRoute != null) _logScreenView(newRoute);
+  }
+
+  void _logScreenView(Route<dynamic> route) {
+    final screenName = analyticsScreenName(route.settings);
+    if (screenName == null || screenName.isEmpty) return;
+
+    AnalyticsService.instance.logEvent('screen_view', {
+      'screen_name': screenName,
+    });
+  }
+
+  /// Screen name reported to analytics for a route.
+  ///
+  /// `digit_flow_builder`'s dynamic pages all share the single route name
+  /// `FlowBuilderHomeRoute`; the page actually shown only lives in the
+  /// route's `pageName` argument. Without this, every step of every flow
+  /// (registration, stock, attendance, ...) would log the same
+  /// indistinguishable screen view.
+  @visibleForTesting
+  static String? analyticsScreenName(RouteSettings settings) {
+    final name = settings.name;
+    if (name == FlowBuilderHomeRoute.name) {
+      final args = settings.arguments;
+      if (args is FlowBuilderHomeRouteArgs) {
+        return '$name/${args.pageName}';
+      }
+    }
+    return name;
   }
 
   @override
