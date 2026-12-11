@@ -9,13 +9,35 @@ import '../../models/request_info/request_info_model.dart';
 import '../../utils/constants.dart';
 import '../../utils/environment_config.dart';
 import '../local_store/secure_store/secure_store.dart';
+import '../services/auth_token_refresher.dart';
 
+/// Adds the access token to each request's RequestInfo. When the server
+/// answers 401 to a request that carried a token, gets a new token with the
+/// refresh token and retries the request once.
 class AuthTokenInterceptor extends Interceptor {
-  final LocalSecureStore localSecureStore;
+  /// [RequestOptions.extra] key for the access token a request was sent with.
+  static const _sentTokenKey = 'authTokenInterceptor.sentToken';
 
+  /// [RequestOptions.extra] key marking a request already retried after a 401.
+  static const _retriedKey = 'authTokenInterceptor.retried';
+
+  final LocalSecureStore localSecureStore;
+  final Dio _dio;
+  final AuthTokenRefresher _refresher;
+
+  /// [dio] is the client this interceptor is added to. Retries and the
+  /// refresh call go through it, so SSL pinning still applies.
   AuthTokenInterceptor({
+    required Dio dio,
     LocalSecureStore? localSecureStore,
-  }) : localSecureStore = localSecureStore ?? LocalSecureStore.instance;
+    AuthTokenRefresher? refresher,
+  })  : _dio = dio,
+        localSecureStore = localSecureStore ?? LocalSecureStore.instance,
+        _refresher = refresher ??
+            AuthTokenRefresher(
+              dio,
+              localSecureStore: localSecureStore ?? LocalSecureStore.instance,
+            );
 
   @override
   Future<dynamic> onRequest(
@@ -25,6 +47,9 @@ class AuthTokenInterceptor extends Interceptor {
     final authToken = await localSecureStore.accessToken;
     final userInfo = await localSecureStore.userRequestModel;
     if (options.data is Map) {
+      if (authToken != null) {
+        options.extra[_sentTokenKey] = authToken;
+      }
       options.data = {
         ...options.data,
         "RequestInfo": RequestInfoModel(
@@ -41,6 +66,37 @@ class AuthTokenInterceptor extends Interceptor {
       };
     }
     super.onRequest(options, handler);
+  }
+
+  @override
+  Future<void> onError(
+    DioException err,
+    ErrorInterceptorHandler handler,
+  ) async {
+    final options = err.requestOptions;
+    final sentToken = options.extra[_sentTokenKey];
+
+    // Only a 401 on a request that carried a token, and only once per
+    // request. The login and refresh calls send a form body, so they never
+    // carry a token and are never retried here.
+    if (err.response?.statusCode != 401 ||
+        sentToken is! String ||
+        options.extra[_retriedKey] == true) {
+      return handler.next(err);
+    }
+
+    final newToken = await _refresher.accessTokenAfterRejection(sentToken);
+    if (newToken == null) {
+      return handler.next(err);
+    }
+
+    options.extra[_retriedKey] = true;
+    try {
+      // onRequest runs again and puts the new token in RequestInfo.
+      handler.resolve(await _dio.fetch<dynamic>(options));
+    } on DioException catch (retryError) {
+      handler.next(retryError);
+    }
   }
 }
 

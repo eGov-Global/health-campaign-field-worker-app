@@ -271,12 +271,22 @@ class LocalSecureStore {
   }
 
   Future<void> setAuthCredentials(AuthModel model) async {
-    await storage.write(key: accessTokenKey, value: model.accessToken);
-    await storage.write(key: refreshTokenKey, value: model.refreshToken);
+    await setAuthTokens(
+      accessToken: model.accessToken,
+      refreshToken: model.refreshToken,
+    );
     await storage.write(
       key: userObjectKey,
       value: json.encode(model.userRequestModel),
     );
+  }
+
+  Future<void> setAuthTokens({
+    required String accessToken,
+    required String refreshToken,
+  }) async {
+    await storage.write(key: accessTokenKey, value: accessToken);
+    await storage.write(key: refreshTokenKey, value: refreshToken);
   }
 
   Future<void> setBoundaryRefetch(bool isboundaryRefetch) async {

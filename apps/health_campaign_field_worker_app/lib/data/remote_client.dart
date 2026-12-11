@@ -44,12 +44,6 @@ class DioClient {
           return client;
         },
       )
-      ..interceptors.addAll([
-        AuthTokenInterceptor(),
-        // Custom interceptor for handling authentication tokens
-        ApiLoggerInterceptor(),
-        // Custom interceptor for logging API requests and responses
-      ])
       ..options = BaseOptions(
         connectTimeout: Duration(
           milliseconds: envConfig.variables.connectTimeout,
@@ -63,6 +57,15 @@ class DioClient {
         baseUrl: envConfig.variables
             .baseUrl, // Base URL for API endpoints from the environment configuration
       );
+
+    // Added after _dio exists: the auth interceptor retries 401s and calls
+    // the token refresh through this same client.
+    _dio.interceptors.addAll([
+      AuthTokenInterceptor(dio: _dio),
+      // Custom interceptor for handling authentication tokens
+      ApiLoggerInterceptor(),
+      // Custom interceptor for logging API requests and responses
+    ]);
   }
 
   // Enable SSL certificate pinning
