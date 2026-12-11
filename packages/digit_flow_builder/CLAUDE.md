@@ -756,6 +756,7 @@ JSON Input:
   │ OPEN_SCANNER        → OpenScannerExecutor        │
   │ BACK_NAVIGATION     → BackNavigationExecutor     │
   │ CLOSE_POPUP         → ClosePopupExecutor         │
+  │ LOG_ANALYTICS_EVENT → AnalyticsEventExecutor     │
   └──────────────────────────────────────────────────┘
          │
          ▼

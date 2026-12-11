@@ -1092,6 +1092,66 @@ Every flow configuration must have the following root structure:
 
 **Use Case:** Different actions based on conditions
 
+### 6.7 Analytics Event
+
+Records an analytics event (Firebase Analytics). It can go in any action list: `onAction`, a widget's `onAction`, `initActions`, a conditional group's `actions`, or the `onSuccess`/`onError` lists of `OPEN_SCANNER` and `REVERSE_TRANSFORM`.
+
+```json
+{
+  "actionType": "LOG_ANALYTICS_EVENT",
+  "properties": {
+    "name": "bednet_delivery_submitted",
+    "params": [
+      {"key": "delivery_comment", "value": "{{formData.DeliveryDetails.deliveryComment}}"},
+      {"key": "flow", "value": "DELIVERY"}
+    ]
+  }
+}
+```
+
+| Property | Required | Rules |
+|---|---|---|
+| `name` | Yes | Lowercase snake_case, starts with a letter, at most 40 characters. Can't start with `firebase_`, `google_` or `ga_`, can't be a Firebase reserved name (e.g. `session_start`, `error`), and can't be a name the app logs itself: `login`, `logout`, `screen_view`, `registration_complete` or any `*_complete`. An invalid name skips the event. |
+| `params` | No | List of `{key, value}` pairs. `key` follows the same rules as `name`. `value` is a literal or a single template (`{{formData...}}`, `{{navigation...}}`, `{{widgetData...}}`, `{{item...}}`, `{{singleton...}}`, `{{fn:...}}`), resolved when the action runs. At most 23 params. |
+
+**What gets recorded**
+- `page_name` is added to every event: the flow page the action ran on (the same name `screen_view` uses, e.g. `DELIVERY`). The analytics sync adds `occurred_at` (the device time) when it uploads the event.
+- Numbers stay numbers. `true`/`false`, dates and lists of plain values become text (lists comma-separated). Text is trimmed and cut to 100 characters.
+- A param is dropped when its value is empty, `null`, still unresolved, or an object (map or entity).
+- A param is dropped, with a debug warning, when its key or template path contains a personal-data word: `name`, `names`, `username`, `phone`, `mobile`, `contact`, `email`, `address`, `birth`, `dob`, `uuid`, `identifier`, `latitude`, `longitude`, `lat`, `lng`, or contains `clientReferenceId`, `individualId` or `beneficiaryId`. For example, `{{item.name.givenName}}` and the key `head_name` are dropped. Send codes and counts, not names or IDs.
+- Events are stored on the device and uploaded by the app's analytics sync when online. Nothing is recorded while `enableAnalytics` is off in the app configuration.
+- The action never fails or stops the chain, and returns `contextData` unchanged. Builds without this action skip it (`No executor found`) and carry on.
+
+**Where to place it**
+- `CREATE_EVENT` doesn't wait for the save, and a failed action (including `UPDATE_EVENT`) doesn't stop the chain, so an event placed after them means "submitted", not "saved". Name such events `*_submitted`. Created records are already counted by the automatic `registration_complete` and `<entity>_complete` events; edits are not.
+- `onError` inside `CREATE_EVENT`, `UPDATE_EVENT` or `NAVIGATION` properties is not run; only `OPEN_SCANNER` and `REVERSE_TRANSFORM` run their `onSuccess`/`onError` lists.
+- Screen opens are already logged as `screen_view`; don't add events to `initActions` just to count them.
+
+**Example:** separate events for adding and editing a member
+
+```json
+{
+  "onAction": [
+    {
+      "condition": {"expression": "isEdit == true"},
+      "actions": [
+        {"actionType": "UPDATE_EVENT", "properties": {}},
+        {"actionType": "LOG_ANALYTICS_EVENT", "properties": {"name": "member_edit_submitted"}}
+      ]
+    },
+    {
+      "condition": {"expression": "DEFAULT"},
+      "actions": [
+        {"actionType": "CREATE_EVENT", "properties": {}},
+        {"actionType": "LOG_ANALYTICS_EVENT", "properties": {"name": "member_add_submitted"}}
+      ]
+    }
+  ]
+}
+```
+
+**Use Case:** Count how often workers complete a step, and which options they choose, without sending personal data
+
 ---
 
 ## 7. Form Configuration

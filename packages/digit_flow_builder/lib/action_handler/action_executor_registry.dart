@@ -5,6 +5,7 @@ import '../debug/debug_event.dart';
 import '../debug/flow_debugger.dart';
 import 'action_config.dart';
 import 'executors/action_executor.dart';
+import 'executors/analytics_event_executor.dart';
 import 'executors/custom_data_executor.dart';
 import 'executors/navigation_executor.dart';
 import 'executors/back_navigation_executor.dart';
@@ -48,6 +49,7 @@ class ActionExecutorRegistry {
     register('OPEN_POPUP', OpenPopupExecutor());
     register('CLOSE_POPUP', ClosePopupExecutor());
     register('CUSTOM_DATA', CustomDataExecutor());
+    register(AnalyticsEventExecutor.actionType, AnalyticsEventExecutor());
   }
 
   /// Register a custom executor
