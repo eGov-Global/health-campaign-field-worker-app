@@ -1732,6 +1732,10 @@ final dynamic sampleBednetFlows = {
                   "properties": {
                     "entity": "IndividualModel, ProjectBeneficiaryModel"
                   }
+                },
+                {
+                  "actionType": "LOG_ANALYTICS_EVENT",
+                  "properties": {"name": "member_edit_submitted"}
                 }
               ],
               "condition": {"type": "custom", "expression": "isEdit == true"}
@@ -1758,6 +1762,10 @@ final dynamic sampleBednetFlows = {
                     "entity": "INDIVIDUAL, PROJECTBENEFICIARY, MEMBER",
                     "excludeEntity": "PROJECTBENEFICIARY"
                   }
+                },
+                {
+                  "actionType": "LOG_ANALYTICS_EVENT",
+                  "properties": {"name": "member_add_submitted"}
                 }
               ],
               "condition": {"expression": "DEFAULT"}
@@ -2109,6 +2117,10 @@ final dynamic sampleBednetFlows = {
               "properties": {
                 "entity": "IndividualModel, ProjectBeneficiaryModel"
               }
+            },
+            {
+              "actionType": "LOG_ANALYTICS_EVENT",
+              "properties": {"name": "member_edit_submitted"}
             }
           ],
           "condition": {"type": "custom", "expression": "isEdit == true"}
@@ -2135,6 +2147,10 @@ final dynamic sampleBednetFlows = {
                 "entity": "INDIVIDUAL, PROJECTBENEFICIARY, MEMBER",
                 "excludeEntity": "PROJECTBENEFICIARY"
               }
+            },
+            {
+              "actionType": "LOG_ANALYTICS_EVENT",
+              "properties": {"name": "member_add_submitted"}
             }
           ],
           "condition": {"expression": "DEFAULT"}
@@ -2329,6 +2345,18 @@ final dynamic sampleBednetFlows = {
                   {
                     "actionType": "SHOW_TOAST",
                     "properties": {"message": "REGISTRATION_DELIVERY_MESSAGE"}
+                  }
+                ]
+              }
+            },
+            {
+              "actionType": "LOG_ANALYTICS_EVENT",
+              "properties": {
+                "name": "bednet_delivery_submitted",
+                "params": [
+                  {
+                    "key": "delivery_comment",
+                    "value": "{{formData.DeliveryDetails.deliveryComment}}"
                   }
                 ]
               }
@@ -2605,6 +2633,18 @@ final dynamic sampleBednetFlows = {
               {
                 "actionType": "SHOW_TOAST",
                 "properties": {"message": "REGISTRATION_DELIVERY_MESSAGE"}
+              }
+            ]
+          }
+        },
+        {
+          "actionType": "LOG_ANALYTICS_EVENT",
+          "properties": {
+            "name": "bednet_delivery_submitted",
+            "params": [
+              {
+                "key": "delivery_comment",
+                "value": "{{formData.DeliveryDetails.deliveryComment}}"
               }
             ]
           }
